@@ -40,7 +40,7 @@ fn tools() -> Result<PathBuf, String> {
 fn run(root: &std::path::Path) -> Result<Vec<String>, String> {
     let tools = tools()?;
     let job =
-        tempfile::tempdir_in(crate::open::directory::data_root()).map_err(|e| e.to_string())?;
+        tempfile::tempdir_in(crate::open::directory::cache_root()).map_err(|e| e.to_string())?;
     let report = job.path().join("report.json");
     let log = job.path().join("conversion.log");
     let stdout = fs::File::create(&log).map_err(|e| e.to_string())?;

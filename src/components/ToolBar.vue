@@ -3,6 +3,10 @@ import { useEPUB } from '@/stores/epub'
 import { useProblems } from '@/stores/problems'
 import { useArchive } from '@/stores/archive'
 import newFileIcon from '@/svg/new-file.svg'
+import epub2Icon from '@/svg/create-epub-2.svg'
+import epub3Icon from '@/svg/create-epub-3.svg'
+import { redo, undo } from '@/editor'
+import { DISPLAY } from '@/static'
 
 const emit = defineEmits<{
     (e: 'open'): void,
@@ -23,6 +27,7 @@ const problems = useProblems()
 const archive = useArchive()
 const subsetVisible = ref(false)
 const router = useRouter()
+const historyDisabled = computed(() => !epub.editable || epub.display !== DISPLAY.CODE || !epub.current.id || epub.is_working || epub.is_saving || archive.busy)
 </script>
 
 <template>
@@ -53,6 +58,12 @@ const router = useRouter()
             clickable
             @click="emit('create', 3)"
           >
+            <q-item-section avatar>
+              <q-icon
+                :name="`img:${epub3Icon}`"
+                size="30px"
+              />
+            </q-item-section>
             <q-item-section>新增 EPUB 3（預設）</q-item-section>
           </q-item>
           <q-item
@@ -60,6 +71,12 @@ const router = useRouter()
             clickable
             @click="emit('create', 2)"
           >
+            <q-item-section avatar>
+              <q-icon
+                :name="`img:${epub2Icon}`"
+                size="30px"
+              />
+            </q-item-section>
             <q-item-section>新增 EPUB 2</q-item-section>
           </q-item>
         </q-list>
@@ -79,6 +96,33 @@ const router = useRouter()
         tip="儲存"
         :disable="!epub.editable"
         @click="epub.editable && emit('save')"
+      />
+      <q-separator
+        m="x-10"
+        vertical
+        class="sprt"
+      />
+      <MenuIcon
+        name="undo"
+        tip="復原（Ctrl+Z）"
+        :disable="historyDisabled"
+        role="button"
+        aria-label="復原"
+        :tabindex="historyDisabled ? -1 : 0"
+        @click="undo"
+        @keydown.enter.prevent="!historyDisabled && undo()"
+        @keydown.space.prevent="!historyDisabled && undo()"
+      />
+      <MenuIcon
+        name="redo"
+        tip="重做（Ctrl+Y）"
+        :disable="historyDisabled"
+        role="button"
+        aria-label="重做"
+        :tabindex="historyDisabled ? -1 : 0"
+        @click="redo"
+        @keydown.enter.prevent="!historyDisabled && redo()"
+        @keydown.space.prevent="!historyDisabled && redo()"
       />
       <q-separator
         m="x-10"
@@ -156,7 +200,7 @@ const router = useRouter()
       <MenuIcon
         name="convert-epub"
         tip="EPUB 2 轉 EPUB 3"
-        :disable="!epub.editable || !epub.version.startsWith('2') || epub.is_working || epub.is_saving || archive.busy"
+        :disable="!archive.canOpenConversion || epub.is_working || epub.is_saving || archive.busy"
         role="button"
         aria-label="EPUB 2 轉 EPUB 3"
         @click="archive.previewConversion()"

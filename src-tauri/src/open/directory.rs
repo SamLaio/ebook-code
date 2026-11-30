@@ -9,7 +9,7 @@ pub fn data_root() -> PathBuf {
 }
 
 pub fn cache_root() -> PathBuf {
-    data_root().join(".EBCode").join("cache")
+    data_root().with_file_name("work")
 }
 
 pub fn format_dir(dir: &str, path: &str) -> String {
@@ -30,7 +30,7 @@ mod tests {
         let expected = executable
             .parent()
             .unwrap()
-            .join("EbookCodeData/.EBCode/cache/book/Text/a.xhtml");
+            .join("work/book/Text/a.xhtml");
         assert_eq!(PathBuf::from(format_dir("book", "Text/a.xhtml")), expected);
     }
 

@@ -99,7 +99,7 @@ fn check_directory(dir: &str) -> Result<Report, String> {
     let root = crate::book_check::book_directory(dir)?;
     let tools = tools()?;
     let temp =
-        tempfile::tempdir_in(crate::open::directory::data_root()).map_err(|e| e.to_string())?;
+        tempfile::tempdir_in(crate::open::directory::cache_root()).map_err(|e| e.to_string())?;
     let book = temp.path().join("check.epub");
     let report = temp.path().join("report.json");
     // Package the current work copy, including invalid/missing mimetype, without saving the user's EPUB.

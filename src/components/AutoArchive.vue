@@ -13,9 +13,12 @@ const archive = useArchive()
       <q-card-section>
         <h2>{{ archive.mode === 'convert' ? 'EPUB 2 轉 EPUB 3' : archive.mode === 'repair' ? '安全自動修復' : '自動歸檔 EPUB 資源' }}</h2>
         <template v-if="archive.mode === 'convert'">
-          <p>使用內建 epub223 1.12 完整轉換核心，處理 XHTML、OPF、中繼資料、目錄與相容性修復；下方列出實際新增、修改及移除的內容。</p>
-          <p>核心可能清理舊式標記、修復結構與引用；請先檢視差異。此操作不包含簡轉正或字型子集化。</p>
+          <p>按「套用 EPUB 3 轉換」才會啟動內建 epub223 1.12 核心，處理 XHTML、OPF、中繼資料、目錄與相容性修復。</p>
+          <p>核心可能清理舊式標記、修復結構與引用；完成後列出實際變更，並可還原轉換前內容。此操作不包含簡轉正或字型子集化。</p>
           <p>轉換不會補造遺失資源；套用後自動執行 EPUBCheck，剩餘問題留在問題面板。</p>
+          <p role="status">
+            {{ archive.conversionApplied ? '已完成轉換。可關閉後由工具列 2→3 再次開啟結果與還原。' : '尚未執行轉換。' }}
+          </p>
         </template>
         <template v-if="archive.mode === 'archive'">
           <p>依資源類型整理至 OPF 所在目錄下的 Text、Styles、Images、Fonts、Audio、Video 與 Overlays。</p>
@@ -120,11 +123,12 @@ const archive = useArchive()
       <q-card-actions align="right">
         <q-btn
           flat
-          label="取消"
+          :label="archive.conversionApplied ? '關閉' : '取消'"
           :disable="archive.busy"
           @click="archive.visible = false"
         />
         <q-btn
+          v-if="archive.mode !== 'convert'"
           flat
           label="重新預覽"
           :disable="archive.busy"
@@ -138,7 +142,7 @@ const archive = useArchive()
         />
         <q-btn
           :label="archive.mode === 'convert' ? '套用 EPUB 3 轉換' : archive.mode === 'repair' ? '套用可修復項目' : '套用歸檔'"
-          :disable="archive.busy || archive.stale || !archive.hasChanges"
+          :disable="!archive.canApply"
           @click="archive.apply"
         />
       </q-card-actions>

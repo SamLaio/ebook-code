@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { reactive } from 'vue'
+import { nextTick, reactive } from 'vue'
 
-const mocks = vi.hoisted(() => ({ invoke: vi.fn(), flush: vi.fn(), check: vi.fn(), checkFull: vi.fn(), parse: vi.fn(), close: vi.fn() }))
-const book = reactive({ editable: true, dir: 'one', save_path: 'original.epub', is_working: false, is_saving: false, meta_is_dirty: false, opf_is_dirty: false, metadata: [], save_meta: vi.fn(), save_opf: vi.fn(), close_epub: mocks.close, parse: mocks.parse })
+const mocks = vi.hoisted(() => ({ invoke: vi.fn(), open: vi.fn(), flush: vi.fn(), check: vi.fn(), checkFull: vi.fn(), parse: vi.fn(), close: vi.fn() }))
+const book = reactive({ editable: true, version: '2.0', dir: 'one', save_path: 'original.epub', is_working: false, is_saving: false, meta_is_dirty: false, opf_is_dirty: false, metadata: [], save_meta: vi.fn(), save_opf: vi.fn(), close_epub: mocks.close, parse: mocks.parse })
 const changed = reactive({ revision: 0, dirty: false })
 vi.mock('../src/stores/epub', () => ({ useEPUB: () => book }))
 vi.mock('../src/stores/problems', () => ({ useProblems: () => ({ check: mocks.check, checkFull: mocks.checkFull, error: '既有檢查錯誤' }) }))
-vi.mock('@/invoke', () => ({ changed, mark_changed: () => { changed.revision++; changed.dirty = true }, invoke_open_epub: vi.fn() }))
+vi.mock('@/invoke', () => ({ changed, mark_changed: () => { changed.revision++; changed.dirty = true }, invoke_open_epub: mocks.open }))
 vi.mock('@/editor/pending-writes', () => ({ pending_writes: { flush: mocks.flush } }))
 vi.mock('@/composables/dirty_meta', () => ({ dirty_meta: { value: [] } }))
 vi.mock('@/utils/archive', async() => import('../src/utils/archive'))
@@ -28,6 +28,8 @@ beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
     book.dir = 'one'
+    book.version = '2.0'
+    mocks.parse.mockReset()
     book.save_path = 'original.epub'
     book.is_working = false
     changed.revision = 0
@@ -37,19 +39,58 @@ beforeEach(() => {
 })
 
 describe('archiving independently of book validation', () => {
-    it('previews conversion with a new nav file and applies as an unsaved work copy', async() => {
+    it('keeps failed conversion retryable and does not expose restore for another book', async() => {
+        const store = useArchive()
+        store.previewConversion()
+        mocks.invoke.mockRejectedValue(new Error('conversion failed'))
+        await store.apply()
+        expect(store.error).toContain('conversion failed')
+        expect(store.visible).toBe(true)
+        expect(store.canApply).toBe(true)
+        expect(store.conversionApplied).toBe(false)
+        expect(mocks.invoke).not.toHaveBeenCalledWith('apply_conversion', expect.anything())
+        store.backup = 'old-book.epub'
+        store.conversionApplied = true
+        book.dir = 'another-book'
+        book.version = '3.0'
+        await nextTick()
+        expect(store.backup).toBe('')
+        expect(store.canOpenConversion).toBe(false)
+    })
+    it('opens without converting, converts on apply, and preserves a reopenable restore result', async() => {
         const source = { ...files, 'OPS/book.opf': files['OPS/book.opf'].replace('<manifest>', '<metadata><dc:title>書</dc:title><dc:language>zh-TW</dc:language></metadata><manifest>') }
         mocks.invoke.mockImplementation(async(command: string) => command === 'book_snapshot' ? source : command === 'preview_conversion' ? { token: 'conversion-token', files: { ...source, 'OPS/nav.xhtml': '<nav epub:type="toc"/>' }, chapters: ['OPS/a.xhtml'], changes: [{ path: 'OPS/nav.xhtml', before: 0, after: 24 }] } : { content: {}, backup: 'before-convert.epub' })
         const store = useArchive()
         await store.previewConversion()
+        expect(mocks.invoke).not.toHaveBeenCalled()
+        expect(store.visible).toBe(true)
+        expect(store.canApply).toBe(true)
+        mocks.parse.mockImplementation(async() => { book.dir = 'converted'; book.version = '3.0' })
         expect(store.error).toBe('')
-        expect(store.plan?.texts['OPS/nav.xhtml']).toContain('epub:type="toc"')
         vi.stubGlobal('document', { activeElement: null })
         vi.stubGlobal('HTMLElement', class {})
         await store.apply()
+        expect(store.repairs.some(change => change.path === 'OPS/nav.xhtml')).toBe(true)
+        expect(store.conversionApplied).toBe(true)
+        expect(store.visible).toBe(true)
+        expect(store.canApply).toBe(false)
+        expect(store.canOpenConversion).toBe(true)
+        store.visible = false
+        mocks.invoke.mockClear()
+        await store.previewConversion()
+        expect(store.visible).toBe(true)
+        expect(store.backup).toBe('before-convert.epub')
+        expect(mocks.invoke).not.toHaveBeenCalled()
         expect(book.save_path).toBe('original.epub')
         expect(changed.dirty).toBe(true)
         expect(mocks.checkFull).toHaveBeenCalledOnce()
+        mocks.parse.mockImplementation(async() => { book.dir = 'restored'; book.version = '2.0' })
+        mocks.open.mockResolvedValue({})
+        await store.restore()
+        expect(mocks.open).toHaveBeenCalledWith('before-convert.epub')
+        expect(book.save_path).toBe('original.epub')
+        expect(store.conversionApplied).toBe(false)
+        expect(store.visible).toBe(true)
         vi.unstubAllGlobals()
     })
     it('applies available repairs with remaining manual problems and runs official validation afterwards', async() => {

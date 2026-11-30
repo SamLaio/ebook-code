@@ -143,7 +143,7 @@ pub fn run() {
 
     let data_root = open::directory::data_root();
     std::fs::create_dir_all(&*FOLDER)
-        .expect("無法建立 EXE 旁的 EbookCodeData，請將程式移至可寫入的資料夾");
+        .expect("無法建立 EXE 旁的 work 資料夾，請將程式移至可寫入的資料夾");
     let mut context = tauri::generate_context!();
     let window_config = context.config_mut().app.windows.remove(0);
 

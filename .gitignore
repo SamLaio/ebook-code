@@ -41,6 +41,7 @@ yarn-error.log*
 /src-tauri/resources/converter-win64.zip
 **/__pycache__/
 **/EbookCodeData/
+**/work/
 
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/

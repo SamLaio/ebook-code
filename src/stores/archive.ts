@@ -27,6 +27,9 @@ export const useArchive = defineStore('archive', () => {
     const dir = ref('')
     const backup = ref('')
     const mode = ref<'archive' | 'convert' | 'repair'>('archive')
+    const conversionApplied = ref(false)
+    const canOpenConversion = computed(() => epub.editable && (epub.version.startsWith('2') || mode.value === 'convert' && conversionApplied.value && !!backup.value))
+    const canApply = computed(() => !busy.value && (mode.value === 'convert' ? !conversionApplied.value && epub.version.startsWith('2') : !stale.value && hasChanges.value))
     const repairs = ref<RepairChange[]>([])
     const remaining = ref<BookProblem[]>([])
     const hasChanges = computed(() => !!plan.value && (mode.value === 'convert' ? repairs.value.length > 0 : plan.value.moves.length > 0 || Object.keys(plan.value.texts).length > 0))
@@ -41,6 +44,7 @@ export const useArchive = defineStore('archive', () => {
             visible.value = false
             plan.value = undefined
             backup.value = ''
+            conversionApplied.value = false
         }
     })
 
@@ -87,10 +91,26 @@ export const useArchive = defineStore('archive', () => {
     }
     const preview = () => prepare('archive')
     const previewRepair = () => prepare('repair')
-    const previewConversion = () => prepare('convert')
+    function previewConversion() {
+        if (busy.value || epub.is_working || epub.is_saving || !canOpenConversion.value) return
+        if (mode.value !== 'convert' || !conversionApplied.value) {
+            discardConversion()
+            mode.value = 'convert'
+            conversionApplied.value = false
+            plan.value = undefined
+            repairs.value = []
+            error.value = ''
+        }
+        visible.value = true
+    }
     const refreshPreview = () => prepare(mode.value)
 
     async function apply() {
+        if (mode.value === 'convert') {
+            if (!canApply.value || epub.is_working || epub.is_saving) return
+            await prepare('convert')
+            if (error.value) return
+        }
         if (busy.value || !hasChanges.value || !plan.value || !expected.value || stale.value) return
         busy.value = true
         epub.is_working = true
@@ -109,7 +129,8 @@ export const useArchive = defineStore('archive', () => {
             epub.save_path = originalPath
             mark_changed()
             plan.value = undefined
-            visible.value = false
+            conversionApplied.value = mode.value === 'convert'
+            visible.value = conversionApplied.value
         }
         catch (reason) { error.value = `${String(reason)}${backup.value ? `；整理前備份：${backup.value}` : ''}` }
         finally { epub.is_working = false; busy.value = false }
@@ -131,12 +152,14 @@ export const useArchive = defineStore('archive', () => {
             mark_changed()
             backup.value = ''
             plan.value = undefined
-            visible.value = false
+            conversionApplied.value = false
+            repairs.value = []
+            visible.value = mode.value === 'convert'
         }
         catch (reason) { error.value = `還原失敗：${String(reason)}` }
         finally { epub.is_working = false; busy.value = false }
         if (!error.value && mode.value !== 'archive') await problems.checkFull()
     }
 
-    return { visible, busy, error, plan, stale, backup, mode, repairs, remaining, hasChanges, preview, previewRepair, previewConversion, refreshPreview, apply, restore }
+    return { visible, busy, error, plan, stale, backup, mode, repairs, remaining, hasChanges, conversionApplied, canOpenConversion, canApply, preview, previewRepair, previewConversion, refreshPreview, apply, restore }
 })
