@@ -13,6 +13,28 @@ function book(): Record<string, string | null> {
 }
 
 describe('safe book repair previews', () => {
+    it('repairs independent XHTML, EPUB2 and font issues while retaining genuinely missing fonts', () => {
+        const files = book()
+        files['OPS/book.opf'] = files['OPS/book.opf']!.replace('version="3.0"', 'version="2.0"').replace('idref="c"', 'idref="c" linear="no" properties="duokan-page-fullscreen"')
+        files['OPS/a.xhtml'] = '<html><head><title/><title/></head><body><p id="start">保留正文</p></body></html>'
+        files['OPS/font.css'] = '@font-face{font-family:body;src:local("Songti TC"),url(res:///fonts/zw.ttf),url(missing.ttf)} @font-face{font-family:custom;src:url(custom-missing.ttf)}'
+        const plan = planRepair(files)
+        expect(plan.files['OPS/a.xhtml']?.match(/<title/g)).toHaveLength(1)
+        expect(plan.files['OPS/a.xhtml']).toContain('<p id="start">保留正文</p>')
+        expect(plan.files['OPS/book.opf']).toContain('idref="c" linear="no"')
+        expect(plan.files['OPS/book.opf']).not.toContain('duokan-page-fullscreen')
+        expect(plan.files['OPS/font.css']).not.toContain('res:///')
+        expect(plan.files['OPS/font.css']).toContain('src:local("Songti TC")')
+        expect(plan.files['OPS/font.css']).toContain('url(custom-missing.ttf)')
+        expect(planRepair(plan.files).changes).toEqual([])
+    })
+    it('keeps conflicting titles and ID-bearing titles for manual repair without blocking other fixes', () => {
+        const files = book()
+        files['OPS/a.xhtml'] = '<html><head><title>甲</title><title>乙</title><title id="anchor"/></head><body/></html>'
+        const plan = planRepair(files)
+        expect(plan.files['OPS/a.xhtml']).toBe(files['OPS/a.xhtml'])
+        expect(plan.files['OPS/book.opf']).toContain('dcterms:modified')
+    })
     it('fixes unique path casing, missing modified metadata and a uniquely identified nav', () => {
         const files = book()
         const original = JSON.stringify(files)

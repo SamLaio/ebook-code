@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { reactive } from 'vue'
 
-const mocks = vi.hoisted(() => ({ invoke: vi.fn(), flush: vi.fn(), check: vi.fn(), parse: vi.fn(), close: vi.fn() }))
+const mocks = vi.hoisted(() => ({ invoke: vi.fn(), flush: vi.fn(), check: vi.fn(), checkFull: vi.fn(), parse: vi.fn(), close: vi.fn() }))
 const book = reactive({ editable: true, dir: 'one', save_path: 'original.epub', is_working: false, is_saving: false, meta_is_dirty: false, opf_is_dirty: false, metadata: [], save_meta: vi.fn(), save_opf: vi.fn(), close_epub: mocks.close, parse: mocks.parse })
 const changed = reactive({ revision: 0, dirty: false })
 vi.mock('../src/stores/epub', () => ({ useEPUB: () => book }))
-vi.mock('../src/stores/problems', () => ({ useProblems: () => ({ check: mocks.check, error: '既有檢查錯誤' }) }))
+vi.mock('../src/stores/problems', () => ({ useProblems: () => ({ check: mocks.check, checkFull: mocks.checkFull, error: '既有檢查錯誤' }) }))
 vi.mock('@/invoke', () => ({ changed, mark_changed: () => { changed.revision++; changed.dirty = true }, invoke_open_epub: vi.fn() }))
 vi.mock('@/editor/pending-writes', () => ({ pending_writes: { flush: mocks.flush } }))
 vi.mock('@/composables/dirty_meta', () => ({ dirty_meta: { value: [] } }))
@@ -36,6 +36,21 @@ beforeEach(() => {
 })
 
 describe('archiving independently of book validation', () => {
+    it('applies available repairs with remaining manual problems and runs official validation afterwards', async() => {
+        const repairable = { ...files, 'OPS/a.xhtml': files['OPS/a.xhtml'].replace('<body>', '<head><title/><title/></head><body>') }
+        mocks.invoke.mockImplementation(async(command: string) => command === 'book_snapshot' ? repairable : { content: {}, backup: 'before-repair.epub' })
+        const store = useArchive()
+        await store.previewRepair()
+        expect(store.hasChanges).toBe(true)
+        expect(store.remaining.length).toBeGreaterThan(0)
+        expect(store.error).toBe('')
+        vi.stubGlobal('document', { activeElement: null })
+        vi.stubGlobal('HTMLElement', class {})
+        await store.apply()
+        expect(store.backup).toBe('before-repair.epub')
+        expect(mocks.checkFull).toHaveBeenCalledOnce()
+        vi.unstubAllGlobals()
+    })
     it('previews and applies valid resource moves despite missing resources, anchors and duplicate IDs', async() => {
         const store = useArchive()
         await store.preview()

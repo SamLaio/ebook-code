@@ -7,7 +7,7 @@ import { syncWorkCopy } from '../editor/sync-work-copy'
 import { changed, invoke_open_epub, mark_changed } from '@/invoke'
 import { planArchive } from '@/utils/archive'
 import type { ArchivePlan } from '@/utils/archive'
-import type { BookFiles } from '@/utils/book-check'
+import type { BookFiles, BookProblem } from '@/utils/book-check'
 import { checkBook } from '@/utils/book-check'
 import type { EpubContent } from '@/components/types'
 import { planRepair } from '@/utils/book-repair'
@@ -26,6 +26,7 @@ export const useArchive = defineStore('archive', () => {
     const backup = ref('')
     const mode = ref<'archive' | 'repair'>('archive')
     const repairs = ref<RepairChange[]>([])
+    const remaining = ref<BookProblem[]>([])
     const hasChanges = computed(() => !!plan.value && (plan.value.moves.length > 0 || Object.keys(plan.value.texts).length > 0))
     let originalPath = ''
     const stale = computed(() => changed.revision !== revision.value || epub.dir !== dir.value)
@@ -46,6 +47,7 @@ export const useArchive = defineStore('archive', () => {
         plan.value = undefined
         mode.value = operation
         repairs.value = []
+        remaining.value = []
         try {
             await syncWorkCopy(epub)
             const startDir = epub.dir
@@ -58,6 +60,7 @@ export const useArchive = defineStore('archive', () => {
             if (operation === 'repair') {
                 const before = checkBook(files)
                 const after = checkBook(next.files)
+                remaining.value = after
                 if (after.filter(p => p.severity === 'error').length > before.filter(p => p.severity === 'error').length) {
                     throw new Error('修復預演產生新的規格錯誤，已停止套用。')
                 }
@@ -96,7 +99,7 @@ export const useArchive = defineStore('archive', () => {
         }
         catch (reason) { error.value = `${String(reason)}${backup.value ? `；整理前備份：${backup.value}` : ''}` }
         finally { epub.is_working = false; busy.value = false }
-        if (!error.value && mode.value === 'repair') await problems.check()
+        if (!error.value && mode.value === 'repair') await problems.checkFull()
     }
 
     async function restore() {
@@ -117,8 +120,8 @@ export const useArchive = defineStore('archive', () => {
         }
         catch (reason) { error.value = `還原失敗：${String(reason)}` }
         finally { epub.is_working = false; busy.value = false }
-        if (!error.value && mode.value === 'repair') await problems.check()
+        if (!error.value && mode.value === 'repair') await problems.checkFull()
     }
 
-    return { visible, busy, error, plan, stale, backup, mode, repairs, hasChanges, preview, previewRepair, refreshPreview, apply, restore }
+    return { visible, busy, error, plan, stale, backup, mode, repairs, remaining, hasChanges, preview, previewRepair, refreshPreview, apply, restore }
 })

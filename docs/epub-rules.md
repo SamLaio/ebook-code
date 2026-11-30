@@ -49,6 +49,11 @@ EPUB 3.3 §4.2.2 允許一般書籍資源位於容器根目錄下的任意適當
 - 本機連結目標不存在，但大小寫不敏感比對恰有一個既有資源時，修正路徑大小寫，保留 query 與 fragment。不以相似檔名猜測遺失目標。
 - EPUB 3 缺少或只有一個無效的 `dcterms:modified` 時，補上／修正為 UTC 時間；有其他修復時同步更新時間。
 - EPUB 3 缺少 manifest 的 `nav` 標記，而且只有一個含 toc 結構的 XHTML 候選時，補上 `nav`，保留其他 properties。
-- 不猜修重複 ID、未知錨點、遺失資源、XML 語法錯誤或有歧義的導覽。含 base 的文件略過，數位簽章書籍拒絕自動修復。不刪除正文、ID、字型或連結來消除錯誤。
+- XHTML 的 head 內有重複空白或相同 title 時，只保留一個；不同標題及帶有 ID／其他屬性的項目保留手動處理，不刪除錨點。依據 [HTML 標題規則](https://www.w3.org/TR/html401/struct/global.html#h-7.4.2)。
+- EPUB 2 的 itemref 不支援 properties，移除該屬性，保留 idref、linear 與原閱讀順序。原本的閱讀器專用 properties 提示也會移除，變更先列於差異預覽。依據 [OPF 2.0.1 itemref schema](https://idpf.org/epub/20/spec/OPF_2.0_latest.htm)。
+- 字型 src 有 local() 或可用包內字型備援時，清理同一來源清單中失效的包內 URL 與 file:／res: 裝置專用路徑。保留家族名稱、字重、正文選用規則、有效候選順序及所有字型檔位元組；可能影響原先依賴裝置路徑的專用閱讀器字型表現。無有效備援的缺字型保留，不猜補、不整段刪除 @font-face。依據 [CSS Fonts 3 src 候選清單與 fallback 規則](https://www.w3.org/TR/css-fonts-3/#src-desc)。
+- 不猜修重複 ID、未知錨點、無備援的遺失資源、XML 語法錯誤或有歧義的導覽。這些問題不阻擋其他可判定的修復；含 base 的文件略過，數位簽章書籍拒絕自動修復。不刪除正文、ID、包內字型或必需的引用來掩蓋缺檔。
 
-套用前建立 `before-repair` EPUB 備份，修改全新工作副本，套用後重新檢查；仍須儲存才會更新原 EPUB。這不是完整的 EPUBCheck 自動修復器。
+預覽列出可修復的差異與快速規則仍能檢出的待手動問題；剩餘問題不會停用套用按鈕。套用前建立 `before-repair` EPUB 備份，修改全新工作副本，套用後自動執行官方 EPUBCheck，完整剩餘問題保留在問題面板並可點選定位。仍須儲存才會更新原 EPUB。不是所有 EPUBCheck 規則都有自動修復配方。
+
+本機《杀破狼》副本回歸：官方 EPUBCheck 5.4.0 從 129 處錯誤降為 6 處；修復 OPF、fonts.css 與重複空白 title，保留缺少的 zdy2.ttf、zdy4.ttf 及四張圖片供手動處理。原書、所有字型檔與正文保持不變。

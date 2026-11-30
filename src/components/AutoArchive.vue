@@ -14,12 +14,17 @@ const archive = useArchive()
           <p>資料夾名稱是本工具的慣例，EPUB 規格並未強制。套用時同步更新相對連結，保留 ID、錨點、正文與閱讀順序。</p>
           <p>歸檔不要求先通過書籍檢查；既有遺失資源、失效錨點與其他內容問題保留，不會自動修復或刪除。</p>
         </template>
-        <p v-else>只修正可確認的路徑大小寫、EPUB 3 修改時間及唯一導覽文件標記。遺失檔案、不明錨點、重複 ID 與有歧義的問題保留手動處理。</p>
+        <template v-else>
+          <p>逐項修正可判定的問題：資源路徑大小寫、重複空白／相同標題、EPUB 2 不支援的閱讀順序屬性、具備備援的失效字型來源，以及 EPUB 3 修改時間與導覽標記。</p>
+          <p>能修的先修，不能修的保留，不會阻擋其他修復。字型清理會保留 local()／包內字型備援；無備援的缺檔不猜補。</p>
+          <p>套用後自動以 EPUBCheck 重新檢查，剩餘問題留在問題面板，點選即可手動修正。</p>
+        </template>
         <p>先備份再建立新的工作副本，原 EPUB 需另按儲存才會更新。</p>
         <p v-if="archive.error" role="alert">{{ archive.error }}</p>
         <p v-if="archive.stale && archive.plan" role="status">內容已變更，請重新預覽。</p>
         <p v-if="archive.busy" role="status">正在處理…</p>
-        <p v-else-if="archive.plan && !archive.hasChanges">{{ archive.mode === 'repair' ? '目前沒有可安全自動修復的項目，請由問題面板定位其他問題。' : archive.plan.skipped?.length ? '本次沒有可安全搬移的資源，原內容維持不變。' : '資源已整理完成，沒有需要搬移的檔案。' }}</p>
+        <p v-else-if="archive.plan && !archive.hasChanges">{{ archive.mode === 'repair' ? '本次沒有符合已支援規則的修復；剩餘問題保留手動處理。' : archive.plan.skipped?.length ? '本次沒有可安全搬移的資源，原內容維持不變。' : '資源已整理完成，沒有需要搬移的檔案。' }}</p>
+        <p v-if="archive.mode === 'repair' && archive.repairs.length">將修復 {{ archive.repairs.length }} 個檔案；下方的待手動問題不會阻擋套用。</p>
         <ul v-if="archive.mode === 'archive' && archive.plan?.skipped?.length" class="archive-skipped">
           <li v-for="item in archive.plan.skipped" :key="item.path">保留原位：{{ item.path }} · {{ item.reason }}</li>
         </ul>
@@ -29,6 +34,10 @@ const archive = useArchive()
             <pre>{{ change.diff }}</pre>
           </details>
         </div>
+        <details v-if="archive.mode === 'repair' && archive.remaining.length" class="repair-remaining">
+          <summary>保留手動處理：{{ archive.remaining.length }} 項（快速規則預演，完整結果以套用後 EPUBCheck 為準）</summary>
+          <ul><li v-for="(problem, index) in archive.remaining" :key="index">{{ problem.path }}:{{ problem.line }} · {{ problem.message }}</li></ul>
+        </details>
         <div v-if="archive.plan?.moves.length" class="archive-moves">
           <table>
             <thead><tr><th>原路徑</th><th>歸檔後路徑</th></tr></thead>
@@ -42,7 +51,7 @@ const archive = useArchive()
         <q-btn flat label="取消" :disable="archive.busy" @click="archive.visible = false" />
         <q-btn flat label="重新預覽" :disable="archive.busy" @click="archive.refreshPreview" />
         <q-btn flat label="還原變更前內容" :disable="!archive.backup || archive.busy" @click="archive.restore" />
-        <q-btn :label="archive.mode === 'repair' ? '套用安全修復' : '套用歸檔'" :disable="archive.busy || archive.stale || !archive.hasChanges" @click="archive.apply" />
+        <q-btn :label="archive.mode === 'repair' ? '套用可修復項目' : '套用歸檔'" :disable="archive.busy || archive.stale || !archive.hasChanges" @click="archive.apply" />
       </q-card-actions>
     </q-card>
   </q-dialog>
@@ -58,4 +67,5 @@ td, th { padding: 8px; border-bottom: 1px solid #8885; overflow-wrap: anywhere; 
 .repair-diff { margin-bottom: 12px; }
 .repair-diff summary { cursor: pointer; font-weight: bold; }
 .repair-diff pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; padding: 8px; background: #8882; }
+.repair-remaining { margin-top: 12px; max-height: 20vh; overflow: auto; overflow-wrap: anywhere; }
 </style>

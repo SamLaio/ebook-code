@@ -3,6 +3,7 @@ import { createPatch } from 'diff'
 import { resolveLink } from './book-check'
 import type { BookFiles } from './book-check'
 import type { ArchivePlan } from './archive'
+import { repairFontSources } from './font-repair'
 
 export interface RepairChange { path: string, description: string, diff: string }
 
@@ -18,6 +19,7 @@ export function planRepair(files: BookFiles): ArchivePlan & { changes: RepairCha
     const opf = docs.get(opfPath)
     if (!opf) throw new Error('OPF 無法解析，請先手動修正 XML 格式。')
     const is3 = opf('package').attr('version')?.startsWith('3')
+    const is2 = opf('package').attr('version')?.startsWith('2')
     const casePaths = new Map<string, string[]>()
     for (const path of Object.keys(files)) {
         const key = path.toLowerCase()
@@ -42,13 +44,18 @@ export function planRepair(files: BookFiles): ArchivePlan & { changes: RepairCha
         note(path, '修正指向唯一既有資源的路徑大小寫')
         return corrected
     }
-    const fixCSS = (path: string, text: string) => text.replace(/\/\*[\S\s]*?\*\/|url\(\s*(?:"([^"]*)"|'([^']*)'|([^\s)]*))\s*\)|@import\s+(["'])([^"']+)\4/gi, (match, a, b, c, _quote, imported) => {
+    const fixCSS = (path: string, text: string) => {
+        const linked = text.replace(/\/\*[\S\s]*?\*\/|url\(\s*(?:"([^"]*)"|'([^']*)'|([^\s)]*))\s*\)|@import\s+(["'])([^"']+)\4/gi, (match, a, b, c, _quote, imported) => {
         if (match.startsWith('/*')) return match
         const value = a ?? b ?? c ?? imported
         if (!value || value.includes('\\')) return match
         const index = match.lastIndexOf(value)
         return match.slice(0, index) + fixLink(path, value) + match.slice(index + value.length)
-    })
+        })
+        const fonts = repairFontSources(linked, path, files)
+        if (fonts.removed) note(path, `清理 ${fonts.removed} 個失效／裝置專用字型來源，保留 local() 或包內字型備援`)
+        return fonts.text
+    }
     const texts: Record<string, string> = {}
     const result = { ...files }
     const encode = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&apos;').replace(/</g, '&lt;')
@@ -66,9 +73,17 @@ export function planRepair(files: BookFiles): ArchivePlan & { changes: RepairCha
         let updated = text
         if ($ && !$('[xml\\:base], base').length) {
             const patches: { start: number, end: number, text: string }[] = []
+            const titles = $('head > title').toArray()
+            const keepTitle = titles.find(title => $(title).text().trim()) ?? titles[0]
+            const redundantTitles = new Set(titles.filter(title => title !== keepTitle && !Object.keys(title.attribs).length && (!$(title).text().trim() || $(title).text() === $(keepTitle).text())))
             $('*').each((_, el) => {
                 if (!('tagName' in el)) return
                 const start = el.startIndex!
+                if (redundantTitles.has(el)) {
+                    patches.push({ start, end: el.endIndex! + 1, text: '' })
+                    note(path, '移除重複的空白／相同 XHTML 標題，保留原標題與正文')
+                    return
+                }
                 const tag = text.slice(start).match(/^<(?:[^"'>]|"[^"]*"|'[^']*')*>/)?.[0]
                 if (!tag) return
                 let next = tag.replace(/([\w.:-]+)(\s*=\s*)(["'])([\S\s]*?)\3/g, (all, attr, eq, quote) => {
@@ -77,6 +92,10 @@ export function planRepair(files: BookFiles): ArchivePlan & { changes: RepairCha
                     const fixed = attr === 'style' ? fixCSS(path, value) : ['href', 'src', 'xlink:href', 'poster'].includes(attr) ? fixLink(path, value) : value
                     return fixed === value ? all : attr + eq + quote + encode(fixed) + quote
                 })
+                if (is2 && path === opfPath && el.tagName === 'itemref' && $(el).attr('properties') !== undefined) {
+                    next = next.replace(/\s+properties\s*=\s*(?:"[^"]*"|'[^']*')/, '')
+                    note(path, '移除 EPUB 2 itemref 不支援的 properties 屬性，保留 idref、linear 與閱讀順序')
+                }
                 if (is3 && path === opfPath && !markedNav.length && navItems.length === 1 && el === navItems[0]) {
                     const props = $(el).attr('properties')
                     next = props === undefined ? next.replace(/\s*\/?>(?=$)/, ` properties="nav"${tag.endsWith('/>') ? '/>' : '>'}`)
