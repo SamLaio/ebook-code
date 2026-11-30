@@ -36,14 +36,14 @@ function open(node: ContentsNode) {
         m="x-5"
         text="20 bold"
       >
-        目录
+        目錄
       </div>
       <div
         class="i-ic:baseline-edit-note"
         h="36"
         w="36"
         pointer
-        title="编辑目录"
+        title="編輯目錄"
         op="60 hover:100"
         @click="contents_setting = true"
       />

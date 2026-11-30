@@ -21,7 +21,7 @@ const invalid = ref(false)
 const replacement = ref('')
 const only_renamed = ref(false)
 const invalid_tips = computed(() => {
-    return `无效的文件名： ${replacement.value}`
+    return `無效的檔名： ${replacement.value}`
 })
 
 const emit = defineEmits<{
@@ -132,7 +132,7 @@ async function rename() {
         }
         epub.is_working = false
         await epub.save_opf()
-        await message('已完成', { title: '批量重命名' })
+        await message('已完成', { title: '批次重新命名' })
         nextTick(async() => {
             await epub.parse_contents()
             await epub.load_contents_link()
@@ -150,7 +150,7 @@ async function rename() {
     select-none
   >
     <q-bar v-move>
-      <div>批量重命名</div>
+      <div>批次重新命名</div>
       <q-space />
 
       <q-btn
@@ -173,7 +173,7 @@ async function rename() {
         v-model="replacement"
         dense
         outlined
-        label="重命名"
+        label="重新命名"
         bottom-slots
         hide-bottom-space
         tabindex="100"
@@ -192,13 +192,13 @@ async function rename() {
       p="5"
       opacity="75"
     >
-      提示：当文件重名时，会自动在后面添加数字序号，例如s-0001、s-0002以此类推。
+      提示：當檔案重名時，會自動在後面新增數字序號，例如s-0001、s-0002以此類推。
     </div>
     <div>
       <q-checkbox
         v-model="only_renamed"
         :dark="theme.dark"
-        label="只显示会修改的文件"
+        label="只顯示會修改的檔案"
       />
     </div>
     <q-scroll-area
@@ -226,7 +226,7 @@ async function rename() {
       w="fit"
     >
       <q-btn
-        label="确定"
+        label="確定"
         @click="rename"
       />
       <q-btn

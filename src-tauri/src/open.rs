@@ -123,11 +123,11 @@ pub fn unzip(path: &str) -> Result<EpubContent, Box<dyn std::error::Error>> {
                 if let Some(output_dir) = output_path.parent() {
                     if !Path::new(&output_dir).exists() {
                         fs::create_dir_all(&output_dir)
-                            .with_context(|| format!("创建文件夹失败: {output_dir:?}"))?;
+                            .with_context(|| format!("建立資料夾失敗: {output_dir:?}"))?;
                     }
                 }
                 let mut f = fs::File::create(&output_as_string)
-                    .with_context(|| format!("创建文件失败: {output_as_string:?}"))?;
+                    .with_context(|| format!("建立檔案失敗: {output_as_string:?}"))?;
                 f.write_all(&resource)?;
             }
             None => continue,
@@ -160,10 +160,10 @@ pub fn create_epub2(dir: &str) -> Result<EpubContent, Box<dyn std::error::Error>
         let path = format_dir(dir, key);
         let folder = Path::new(&path)
             .parent()
-            .with_context(|| format!("文件夹不存在: {path:?}"))
+            .with_context(|| format!("資料夾不存在: {path:?}"))
             .unwrap();
         if !Path::new(folder).exists() {
-            fs::create_dir_all(folder).with_context(|| format!("创建文件夹失败: {path:?}"))?;
+            fs::create_dir_all(folder).with_context(|| format!("建立資料夾失敗: {path:?}"))?;
         }
         fs::write(&path, value)?;
     }
@@ -192,10 +192,10 @@ fn create_epub3(dir: &str) -> Result<EpubContent, Box<dyn std::error::Error>> {
         let path = format_dir(dir, key);
         let folder = Path::new(&path)
             .parent()
-            .with_context(|| format!("文件夹不存在: {path:?}"))
+            .with_context(|| format!("資料夾不存在: {path:?}"))
             .unwrap();
         if !Path::new(folder).exists() {
-            fs::create_dir_all(folder).with_context(|| format!("创建文件夹失败: {path:?}"))?;
+            fs::create_dir_all(folder).with_context(|| format!("建立資料夾失敗: {path:?}"))?;
         }
         fs::write(&path, value)?;
     }

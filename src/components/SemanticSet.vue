@@ -53,7 +53,7 @@ async function set_semantic() {
     select-none
   >
     <q-bar v-move>
-      <div>添加语义</div>
+      <div>新增語意</div>
       <q-space />
 
       <q-btn
@@ -82,7 +82,7 @@ async function set_semantic() {
     >
       <q-btn
         pst="abs r-80 b-10"
-        label="确定"
+        label="確定"
         @click="set_semantic"
       />
       <q-btn

@@ -49,7 +49,7 @@ function close(e: MouseEvent, node: FileNode) {
           @click="emit('close', node)"
         >
           <q-item-section>
-            关闭
+            關閉
           </q-item-section>
         </q-item>
         <q-item
@@ -58,7 +58,7 @@ function close(e: MouseEvent, node: FileNode) {
           @click="epub.close_other(node)"
         >
           <q-item-section>
-            关闭其他
+            關閉其他
           </q-item-section>
         </q-item>
         <q-item
@@ -67,7 +67,7 @@ function close(e: MouseEvent, node: FileNode) {
           @click="epub.close_right(node)"
         >
           <q-item-section>
-            关闭右侧标签
+            關閉右側分頁
           </q-item-section>
         </q-item>
         <q-item
@@ -76,7 +76,7 @@ function close(e: MouseEvent, node: FileNode) {
           @click="epub.close_left(node)"
         >
           <q-item-section>
-            关闭左侧标签
+            關閉左側分頁
           </q-item-section>
         </q-item>
       </q-list>

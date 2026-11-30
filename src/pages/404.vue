@@ -13,7 +13,7 @@ defineOptions({ name: 'ErrorNotFound' })
         class="text-h2"
         style="opacity:.4"
       >
-        Oops. Nothing here...
+        找不到這個頁面
       </div>
 
       <q-btn
@@ -22,7 +22,7 @@ defineOptions({ name: 'ErrorNotFound' })
         text-color="blue"
         unelevated
         to="/"
-        label="Go Home"
+        label="返回首頁"
         no-caps
       />
     </div>

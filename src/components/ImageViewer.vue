@@ -22,7 +22,7 @@ const image_position = reactive({
     size: '', // 图片短边长度
 })
 
-const image_size_label = computed(() => `图片尺寸： ${image_size.width} * ${image_size.height}`)
+const image_size_label = computed(() => `圖片尺寸： ${image_size.width} * ${image_size.height}`)
 
 const touch_store = {
     pageX: 0,

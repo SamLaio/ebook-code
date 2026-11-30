@@ -51,7 +51,7 @@ monaco_controller.on_change_code(() => {
     })
 })
 
-pending_writes.onError = () => notif_negative('写入缓存失败，修改仍待保存，请重试保存。')
+pending_writes.onError = () => notif_negative('寫入快取失敗，修改仍待儲存，請重試儲存。')
 
 monaco_controller.on_change_lang(() => {
     epub.current.lang = monaco_controller.get_lang()

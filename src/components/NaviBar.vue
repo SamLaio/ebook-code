@@ -2,7 +2,7 @@
   <div class="navi">
     <q-tabs vertical>
       <q-route-tab
-        name="文件"
+        name="檔案"
         to="/"
         exact
       >
@@ -13,7 +13,7 @@
         />
       </q-route-tab>
       <q-route-tab
-        name="目录"
+        name="目錄"
         to="/contents"
         exact
       >
@@ -24,7 +24,7 @@
         />
       </q-route-tab>
       <q-route-tab
-        name="搜索"
+        name="搜尋"
         to="/search"
         exact
       >
@@ -35,7 +35,7 @@
         />
       </q-route-tab>
       <q-route-tab
-        name="设置"
+        name="設定"
         to="/option"
         exact
       >

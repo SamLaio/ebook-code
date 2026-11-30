@@ -134,7 +134,7 @@ pub fn search(search_option: SearchOption) -> Result<Vec<(String, Vec<SearchResu
                 });
             Ok(payload)
         }
-        Err(_) => Err("正则表达式错误".to_string()),
+        Err(_) => Err("正規表示式錯誤".to_string()),
     }
 }
 

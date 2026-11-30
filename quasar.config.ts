@@ -8,7 +8,7 @@ import type { UserConfig } from 'vite'
 import { configure } from 'quasar/wrappers'
 import { internalIpV4 } from 'internal-ip'
 import { Languages, esbuildPluginMonacoEditorNls } from './plugins/nls'
-import zh_hans from './plugins/nls/zh-hans.json'
+import zh_hant from './plugins/nls/zh-hant.json'
 import vite_plugins from './plugins'
 
 interface ViteConf extends UserConfig {
@@ -141,8 +141,8 @@ export default configure((/* ctx */) => {
                     esbuildOptions: {
                         plugins: [
                             esbuildPluginMonacoEditorNls({
-                                locale: Languages.zh_hans,
-                                localeData: zh_hans.contents,
+                                locale: Languages.zh_hant,
+                                localeData: zh_hant.contents,
                             }),
                         ],
                     },
@@ -167,7 +167,7 @@ export default configure((/* ctx */) => {
             config: {},
 
             // iconSet: 'material-icons', // Quasar icon set
-            lang: 'zh-CN', // Quasar language pack
+            lang: 'zh-TW', // Quasar language pack
 
             // For special cases outside of where the auto-import strategy can have an impact
             // (like functional components as one of the examples),

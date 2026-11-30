@@ -37,7 +37,7 @@ option.$subscribe(() => {
       m="x-5"
       text="20 bold"
     >
-      编辑器设置
+      編輯器設定
     </div>
   </TitleBanner>
   <div
@@ -46,7 +46,7 @@ option.$subscribe(() => {
     p="10"
   >
     <q-btn
-      label="恢复默认设置"
+      label="還原預設設定"
       @click="reset"
     />
   </div>
@@ -65,13 +65,13 @@ option.$subscribe(() => {
         debounce="500"
         tabindex="100"
         outlined
-        label="缩进"
+        label="縮排"
         :dark="theme.dark"
         @update:model-value="(v) => { option.value.indent = math_between(Number(v), 2, 10) }"
       >
         <template #error>
           <div v-if="indent_error">
-            缩进值建议在2~10之间
+            縮排值建議在2~10之間
           </div>
         </template>
       </q-input>
@@ -87,13 +87,13 @@ option.$subscribe(() => {
         debounce="500"
         tabindex="100"
         outlined
-        label="字体大小"
+        label="字型大小"
         :dark="theme.dark"
         @update:model-value="(v) => { option.value.font_size = math_between(Number(v), 14, 40) }"
       >
         <template #error>
           <div v-if="font_size_error">
-            字体大小建议在14~40之间
+            字型大小建議在14~40之間
           </div>
         </template>
       </q-input>
@@ -102,35 +102,35 @@ option.$subscribe(() => {
       <q-checkbox
         v-model="option.value.line_numbers"
         :dark="theme.dark"
-        label="显示行号"
+        label="顯示行號"
       />
     </div>
     <div m="b-10">
       <q-checkbox
         v-model="option.value.minimap"
         :dark="theme.dark"
-        label="小地图"
+        label="程式碼縮圖"
       />
     </div>
     <div m="b-10">
       <q-checkbox
         v-model="option.value.cursor_animation"
         :dark="theme.dark"
-        label="光标移动动画"
+        label="游標移動動畫"
       />
     </div>
     <div m="b-10">
       <q-checkbox
         v-model="option.value.wordWrap"
         :dark="theme.dark"
-        label="自动换行"
+        label="自動換行"
       />
     </div>
     <div m="b-10">
       <q-checkbox
         v-model="option.value.smooth_scrolling"
         :dark="theme.dark"
-        label="滚动条平滑滚动"
+        label="捲軸平滑捲動"
       />
     </div>
   </q-scroll-area>

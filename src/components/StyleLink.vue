@@ -31,7 +31,7 @@ checks.value.forEach((_, i) => {
 })
 async function link_to_style() {
     if (!head) {
-        notif_negative('链接失败！此文件不是规范的xhtml文件！')
+        notif_negative('連結失敗！此檔案不是規範的xhtml檔案！')
 
         return
     }
@@ -74,7 +74,7 @@ async function link_to_style() {
     select-none
   >
     <q-bar v-move>
-      <div>链接样式文件</div>
+      <div>連結樣式檔案</div>
       <q-space />
 
       <q-btn
@@ -103,7 +103,7 @@ async function link_to_style() {
     >
       <q-btn
         pst="abs r-80 b-10"
-        label="确定"
+        label="確定"
         @click="link_to_style"
       />
       <q-btn

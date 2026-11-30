@@ -18,7 +18,7 @@ const recent = useRecent()
   >
     <h1>Ebook Code</h1>
     
-    <h2>开始</h2>
+    <h2>開始</h2>
     <div
       w="560"
       m="auto"
@@ -28,7 +28,7 @@ const recent = useRecent()
         @click="emit('open')"
       >
         <div class="i-codicon:new-folder" />
-        <div>打开文件</div>
+        <div>開啟檔案</div>
       </div>
 
       <div
@@ -36,14 +36,14 @@ const recent = useRecent()
         @click="emit('create', 2)"
       >
         <div class="i-codicon:new-file" />
-        <div>新建EPUB2</div>
+        <div>建立 EPUB 2</div>
       </div>
       <div
         class="button-link q-gutter-sm"
         @click="emit('create', 3)"
       >
         <div class="i-codicon:new-file" />
-        <div>新建EPUB3</div>
+        <div>建立 EPUB 3</div>
       </div>
     </div>
 
@@ -51,10 +51,10 @@ const recent = useRecent()
       v-if="recent.list.length"
       flex="~ items-center"
     >
-      <div>最近打开</div>
+      <div>最近開啟</div>
       <div
         class="i-codicon:trash clean-icon"
-        title="清除最近打开"
+        title="清除最近開啟"
         @click="recent.clean"
       />
     </h2> 

@@ -22,7 +22,7 @@ const observer = new PerformanceObserver(list => {
                     if (e !== '0') {
                         const name = basename(e)
                         if (!name.startsWith('eb-code')) {
-                            notif_negative(`${basename(e)}不是有效的EPUB文件。`)
+                            notif_negative(`${basename(e)}不是有效的EPUB檔案。`)
                         }
                     }
                 }) 

@@ -13,7 +13,7 @@ const has_error = defineModel('has_error', { type: Boolean, default: false })
 
 const theme = useTheme()
 const error_tips = computed(() => {
-    return `无效的正则表达式： ${keyword.value}`
+    return `無效的正規表示式： ${keyword.value}`
 })
 function emit_search(keyword: number | string | null) {
     emit('search', keyword)
@@ -26,7 +26,7 @@ function emit_search(keyword: number | string | null) {
     :dark="theme.dark"
     debounce="800"
     outlined
-    label="查找"
+    label="尋找"
     :error="has_error"
     bottom-slots
     hide-bottom-space
@@ -44,7 +44,7 @@ function emit_search(keyword: number | string | null) {
           inline-block
         />
         <q-tooltip :delay="500">
-          区分大小写
+          區分大小寫
         </q-tooltip>
       </div>
       <div
@@ -56,7 +56,7 @@ function emit_search(keyword: number | string | null) {
           inline-block
         />
         <q-tooltip :delay="500">
-          全文字匹配
+          全字比對
         </q-tooltip>
       </div>
       <div
@@ -69,7 +69,7 @@ function emit_search(keyword: number | string | null) {
           pointer
         >
           <q-tooltip :delay="500">
-            使用正则表达式
+            使用正規表示式
           </q-tooltip>
         </div>
       </div>

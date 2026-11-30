@@ -183,12 +183,12 @@ function select_node(node: FileNode, i: number) {
 
 function save_node() {
     if (input_value.name.trim() === '') {
-        notif_warning('请输入标题')
+        notif_warning('請輸入標題')
 
         return
     }
     if (input_value.value.trim() === '') {
-        notif_warning('请选择链接目标')
+        notif_warning('請選擇連結目標')
 
         return
     }
@@ -292,7 +292,7 @@ async function gen_contents() {
       w="80vw"
     >
       <q-bar v-move>
-        <div>目录编辑</div>
+        <div>目錄編輯</div>
         <q-space />
 
         <q-btn
@@ -348,32 +348,32 @@ async function gen_contents() {
         />
         <q-btn
           pst="abs l-150 b-10"
-          label="删除选中"
+          label="刪除選取項目"
           @click="contents_remove(selected_dirty_node!)"
         />
         <q-btn
           pst="abs l-150 t-20"
-          label="编辑选中"
+          label="編輯選取項目"
           @click="edit_node(selected_dirty_node!)"
         />
         <q-btn
           pst="abs l-250 t-20"
-          label="上方添加"
+          label="上方新增"
           @click="insert_before()"
         />
         <q-btn
           pst="abs l-250 b-10"
-          label="下方添加"
+          label="下方新增"
           @click="insert_after()"
         />
         <q-btn
           pst="abs r-10 t-20"
-          label="生成目录"
+          label="產生目錄"
           @click="gen_contents"
         />
         <q-btn
           pst="abs r-80 b-10"
-          label="确定"
+          label="確定"
           @click="save_contents"
         />
         <q-btn
@@ -401,20 +401,20 @@ async function gen_contents() {
         v-move
         m="-10 b-10"
       >
-        <div>选择目标</div>
+        <div>選擇目標</div>
       </q-bar>
       <q-input
         v-model="input_value.name"
         dense
         outlined
-        label="标题"
+        label="標題"
         :dark="theme.dark"
         m="t-10"
       />
       <q-field
         outlined
         dense
-        label="目标"
+        label="目標"
         stack-label
         :dark="theme.dark"
         m="t-10"
@@ -431,7 +431,7 @@ async function gen_contents() {
         v-model="filter_target"
         dense
         outlined
-        label="筛选"
+        label="篩選"
         class="m-t-10"
         :dark="theme.dark"
       />
@@ -465,7 +465,7 @@ async function gen_contents() {
       >
         <q-btn
           pst="abs r-80 b-10"
-          label="确定"
+          label="確定"
           @click="save_node"
         />
         <q-btn

@@ -88,7 +88,7 @@ function expand(node: ContentsNode) {
           @click="emit_edit(node)"
         >
           <q-item-section>
-            编辑
+            編輯
           </q-item-section>
         </q-item>
         <q-item
@@ -97,7 +97,7 @@ function expand(node: ContentsNode) {
           @click="emit_remove(node)"
         >
           <q-item-section>
-            删除
+            刪除
           </q-item-section>
         </q-item>
         <q-separator class="sprt" />
@@ -144,7 +144,7 @@ function expand(node: ContentsNode) {
           @click="emit_add_up(node)"
         >
           <q-item-section>
-            上方添加
+            上方新增
           </q-item-section>
         </q-item>
         <q-item
@@ -153,7 +153,7 @@ function expand(node: ContentsNode) {
           @click="emit_add_down(node)"
         >
           <q-item-section>
-            下方添加
+            下方新增
           </q-item-section>
         </q-item>
       </q-list>

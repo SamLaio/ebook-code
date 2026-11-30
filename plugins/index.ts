@@ -3,7 +3,7 @@ import type { RouteRecord } from 'vue-router'
 import type { PluginEntry } from '@quasar/app-vite/types/configuration/build'
 
 import nlsPlugin, { Languages } from './nls'
-import zh_hans from './nls/zh-hans.json'
+import zh_hant from './nls/zh-hant.json'
 
 // import { rollup_plugin_sortablejs } from './sortablejs'
 
@@ -68,8 +68,8 @@ const vite_plugins: PluginEntry[] = [
 ]
 
 is_dev() || vite_plugins.push(nlsPlugin({
-    locale: Languages.zh_hans,
-    localeData: zh_hans,
+    locale: Languages.zh_hant,
+    localeData: zh_hant,
 }))
 
 export default vite_plugins

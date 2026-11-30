@@ -31,5 +31,5 @@ pub fn read_file(text_directory: TextDirectory) -> Result<[String; 3], String> {
         let text = fs::read_to_string(p).map_err(|e| e.to_string())?;
         return Ok([text, lang.to_string(), dir]);
     }
-    Err("文件不存在".to_string())
+    Err("檔案不存在".to_string())
 }

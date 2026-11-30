@@ -116,7 +116,7 @@ const useEPUB = defineStore('epub', {
 
         // EPUB文件名
         file_name(state) {
-            return filename(state.save_path || 'Unnamed.epub')
+            return filename(state.save_path || '未命名.epub')
         },
         book_id(state) {
             return state.metadata.find(m => m.tagName === 'dc:identifier')?.textContent || ''
@@ -155,7 +155,7 @@ const useEPUB = defineStore('epub', {
                 recent.add(path)
             }
             catch(_) {
-                message(`无法打开${basename(path)}！`, { title: '打开失败' })
+                message(`無法開啟${basename(path)}！`, { title: '開啟失敗' })
                 recent.remove(path)
             }
             this.is_working = false
@@ -771,7 +771,7 @@ const useEPUB = defineStore('epub', {
             await invoke_write_text(this.dir, `${this.manifest_path}${this.nav_href}`, code)
         },
         async gen_ncx_for_epub2() {
-            const conf = await ask('此操作是为了兼容ePub2，如果你后续修改了目录，需要重新执行此操作，是否继续？', {
+            const conf = await ask('此操作是為了相容ePub2，如果你後續修改了目錄，需要重新執行此操作，是否繼續？', {
                 title: '提示',
                 okLabel: '是',
                 cancelLabel: '否',
@@ -1367,7 +1367,7 @@ const useEPUB = defineStore('epub', {
         init_tree() {
             this.nodes = [{
                 id: 'text',
-                name: 'Text',
+                name: '文字',
                 get icon() {
                     return this.expanded ? 'i-vscode-icons:folder-type-view-opened' : 'i-vscode-icons:folder-type-view'
                 },
@@ -1377,7 +1377,7 @@ const useEPUB = defineStore('epub', {
             },
             {
                 id: 'styles',
-                name: 'Styles',
+                name: '樣式',
                 get icon() {
                     return this.expanded ? 'i-vscode-icons:folder-type-css-opened' : 'i-vscode-icons:folder-type-css'
                 },
@@ -1387,7 +1387,7 @@ const useEPUB = defineStore('epub', {
             },
             {
                 id: 'images',
-                name: 'Images',
+                name: '圖片',
                 get icon() {
                     return this.expanded ? 'i-vscode-icons:folder-type-images-opened' : 'i-vscode-icons:folder-type-images'
                 },
@@ -1397,7 +1397,7 @@ const useEPUB = defineStore('epub', {
             },
             {
                 id: 'fonts',
-                name: 'Fonts',
+                name: '字型',
                 get icon() {
                     return this.expanded ? 'i-vscode-icons:folder-type-fonts-opened' : 'i-vscode-icons:folder-type-fonts'
                 },
@@ -1407,7 +1407,7 @@ const useEPUB = defineStore('epub', {
             },
             {
                 id: 'scripts',
-                name: 'Scripts',
+                name: '指令碼',
                 get icon() {
                     return this.expanded ? 'i-vscode-icons:folder-type-js-opened' : 'i-vscode-icons:folder-type-js'
                 },
@@ -1417,7 +1417,7 @@ const useEPUB = defineStore('epub', {
             },
             {
                 id: 'audio',
-                name: 'Audio',
+                name: '音訊',
                 get icon() {
                     return this.expanded ? 'i-vscode-icons:folder-type-audio-opened' : 'i-vscode-icons:folder-type-audio'
                 },
@@ -1427,7 +1427,7 @@ const useEPUB = defineStore('epub', {
             },
             {
                 id: 'video',
-                name: 'Video',
+                name: '視訊',
                 get icon() {
                     return this.expanded ? 'i-vscode-icons:folder-type-video-opened' : 'i-vscode-icons:folder-type-video'
                 },
@@ -1438,7 +1438,7 @@ const useEPUB = defineStore('epub', {
         
             {
                 id: 'other',
-                name: 'Other',
+                name: '其他',
                 get icon() {
                     return this.expanded ? 'i-vscode-icons:default-folder-opened' : 'i-vscode-icons:default-folder'
                 },
@@ -1637,7 +1637,7 @@ const useEPUB = defineStore('epub', {
         },
         async open(node: FileNode, lnum?: number, hash?: string) {
             if (this.is_reading || this.is_working || this.is_saving) {
-                notif_warning('程序繁忙, 请稍等片刻后再试！')
+                notif_warning('程式繁忙, 請稍等片刻後再試！')
 
                 return
             }
@@ -1645,7 +1645,7 @@ const useEPUB = defineStore('epub', {
                 await pending_writes.flush()
             }
             catch (_) {
-                notif_negative('写入缓存失败，请先重试保存。')
+                notif_negative('寫入快取失敗，請先重試儲存。')
 
                 return
             }
@@ -1655,7 +1655,7 @@ const useEPUB = defineStore('epub', {
             }
 
             if (this.is_reading || this.is_working || this.is_saving) {
-                notif_warning('程序繁忙, 请稍等片刻后再试！')
+                notif_warning('程式繁忙, 請稍等片刻後再試！')
 
                 return
             }
@@ -1694,7 +1694,7 @@ const useEPUB = defineStore('epub', {
                 }
                 catch (e) {
                     console.error(e)
-                    notif_negative('缓存文件被删除，请重新打开EPUB。')
+                    notif_negative('快取檔案被刪除，請重新開啟EPUB。')
                 }
             }
             else if (is_image(node.id)) {

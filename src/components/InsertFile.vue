@@ -68,7 +68,7 @@ function insert() {
     select-none
   >
     <q-bar v-move>
-      <div>添加文件</div>
+      <div>新增檔案</div>
       <q-space />
 
       <q-btn
@@ -92,17 +92,17 @@ function insert() {
           <q-tab
             name="image"
             icon="image"
-            label="图片"
+            label="圖片"
           />
           <q-tab
             name="audio"
             icon="audiotrack"
-            label="音频"
+            label="音訊"
           />
           <q-tab
             name="video"
             icon="videocam"
-            label="视频"
+            label="視訊"
           />
         </q-tabs>
       </template>
@@ -157,7 +157,7 @@ function insert() {
       w="fit"
     >
       <q-btn
-        label="确定"
+        label="確定"
         @click="insert"
       />
       <q-btn

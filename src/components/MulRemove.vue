@@ -19,8 +19,8 @@ watch(() => select_all.value, () => {
 })
 
 async function remove() {
-    const conf = await ask('确定要删除所选文件吗？', {
-        title: '确认',
+    const conf = await ask('確定要刪除所選檔案嗎？', {
+        title: '確認',
         okLabel: '是',
         cancelLabel: '取消',
     })
@@ -44,7 +44,7 @@ async function remove() {
     select-none
   >
     <q-bar v-move>
-      <div>批量删除</div>
+      <div>批次刪除</div>
       <q-space />
 
       <q-btn
@@ -59,7 +59,7 @@ async function remove() {
       <q-checkbox
         v-model="select_all"
         :dark="theme.dark"
-        label="全选"
+        label="全選"
       />
     </div>
     <q-scroll-area
@@ -87,7 +87,7 @@ async function remove() {
       w="fit"
     >
       <q-btn
-        label="删除"
+        label="刪除"
         @click="remove"
       />
       <q-btn

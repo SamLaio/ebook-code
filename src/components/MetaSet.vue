@@ -7,18 +7,18 @@ import { vMove } from '@/directives/v-move'
 import { mark_changed } from '@/invoke'
 
 const _META_KEY: Record<string, string> = {
-    'dc:title': '书名',
+    'dc:title': '書名',
     'dc:creator': '作者',
-    'dc:language': '语言',
-    'dc:subject': '主题',
-    'dc:coverage': '地区',
-    'dc:relation': '关联',
-    'dc:rights': '版权',
-    'dc:source': '来源',
+    'dc:language': '語言',
+    'dc:subject': '主題',
+    'dc:coverage': '地區',
+    'dc:relation': '關聯',
+    'dc:rights': '版權',
+    'dc:source': '來源',
     'dc:publisher': '出版社',
-    'dc:contributor': '创作者',
+    'dc:contributor': '創作者',
     'dc:format': '格式',
-    'dc:type': '类型',
+    'dc:type': '類型',
     'dc:identifier': 'ID',
     'dc:description': '描述',
     'dc:date': '日期',
@@ -27,8 +27,8 @@ const _META_KEY: Record<string, string> = {
 const _META_PROPERTY: Record<string, string> = {
     'role': '角色',
     'identifier': 'ID',
-    'file-as': '别名',
-    'display-seq': '顺序',
+    'file-as': '別名',
+    'display-seq': '順序',
     'collection-type': '合集、系列',
 }
 
@@ -65,7 +65,7 @@ onBeforeUnmount(async() => {
 function add_meta() {
     object_keys(meta_selections).forEach(t => {
         if (meta_selections[t]) {
-            epub.add_meta(t, '[点我修改属性值]')
+            epub.add_meta(t, '[點我修改屬性值]')
 
             meta_selections[t] = false
         }
@@ -84,7 +84,7 @@ function add_meta_property() {
 
     object_keys(meta_property_selections).forEach(t => {
         if (meta_property_selections[t]) {
-            epub.add_meta_child(temp_meta_item, t, '[点我修改属性值]')
+            epub.add_meta_child(temp_meta_item, t, '[點我修改屬性值]')
 
             meta_property_selections[t] = false
         }
@@ -162,11 +162,11 @@ function meta_changed() {
       class="q-gutter-md"
     >
       <q-btn
-        label="设置封面"
+        label="設定封面"
         @click="cover_setting = true"
       /> 
       <q-btn
-        label="添加元数据"
+        label="新增中繼資料"
         @click="meta_dialog = true"
       />
     </div>
@@ -186,7 +186,7 @@ function meta_changed() {
     >
       <q-bar>
         <div v-move>
-          元数据设置
+          中繼資料設定
         </div>
         <q-space />
         <q-btn
@@ -215,7 +215,7 @@ function meta_changed() {
       >
         <q-btn
           pst="abs r-80 b-10"
-          label="确定"
+          label="確定"
           @click="add_meta"
         />
         <q-btn
@@ -241,7 +241,7 @@ function meta_changed() {
       select-none
     >
       <q-bar v-move>
-        <div>添加属性</div>
+        <div>新增屬性</div>
         <q-space />
         <q-btn
           v-close-popup
@@ -269,7 +269,7 @@ function meta_changed() {
       >
         <q-btn
           pst="abs r-80 b-10"
-          label="确定"
+          label="確定"
           @click="add_meta_property"
         />
         <q-btn

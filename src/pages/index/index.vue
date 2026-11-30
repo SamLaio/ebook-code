@@ -15,7 +15,7 @@ const theme = useTheme()
       m="x-5"
       text="20 bold"
     >
-      书籍资源管理
+      書籍資源管理
     </div>
   </TitleBanner>
   <q-scroll-area

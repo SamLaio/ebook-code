@@ -34,7 +34,7 @@ function toggle(node: FileNode) {
 
 async function add_file(node: FileNode) {
     let extensions = []
-    let name = '所有'
+    let name = '全部'
     if (node.name === 'Text' || node.type === 'html') {
         extensions = ['xhtml', 'html', 'htm']
         name = 'HTML'
@@ -45,27 +45,27 @@ async function add_file(node: FileNode) {
     }
     else if (node.name === 'Images' || node.type === 'image') {
         extensions = ['jpg', 'png', 'svg', 'webp', 'avif', 'gif', 'ico', 'bmp', 'tif', 'tiff', 'svgz']
-        name = '图片'
+        name = '圖片'
     }
     else if (node.name === 'Audio' || node.type === 'audio') {
         extensions = ['mp3', 'wav', 'ogg', 'flac', 'aac', 'wma', 'ape']
-        name = '音频'
+        name = '音訊'
     }
     else if (node.name === 'Video' || node.type === 'video') {
         extensions = ['mp4', 'webm', 'mkv', 'mpg', 'mpeg', 'm4v', 'mov', 'wmv', 'avi', '3gp', '3g2']
-        name = '视频'
+        name = '視訊'
     }
     else if (node.name === 'Fonts' || node.type === 'font') {
         extensions = ['ttf', 'otf', 'woff', 'woff2']
-        name = '字体'
+        name = '字型'
     }
     else if (node.name === 'Scripts' || node.type === 'js') {
         extensions = ['js']
-        name = '脚本'
+        name = '指令碼'
     }
     else {
         extensions = ['*']
-        name = '所有'
+        name = '全部'
     }
     const files = await open({
         multiple: true,
@@ -178,8 +178,8 @@ async function add_file(node: FileNode) {
 }
 
 async function remove_file(node: FileNode) {
-    const conf = await ask(`确定要删除 ${basename(node.name)} 吗？`, {
-        title: '确认',
+    const conf = await ask(`確定要刪除 ${basename(node.name)} 嗎？`, {
+        title: '確認',
         okLabel: '是',
         cancelLabel: '取消',
     })
@@ -187,7 +187,7 @@ async function remove_file(node: FileNode) {
         return
     }
     if (node.id.endsWith('.opf')) {
-        notif_warning('不允许删除 opf 文件。')
+        notif_warning('不允許刪除 opf 檔案。')
 
         return
     }
@@ -238,7 +238,7 @@ function rename_over() {
         if (rn.value.trim() && name !== rn.value) {
             const reg = new RegExp('[\\\\/:*?"<>|]')
             if (reg.test(rn.value)) {
-                notif_warning('文件名包含非法字符')
+                notif_warning('檔名包含非法字元')
                 _rinput.value?.focus()
                 _rinput.value?.select()
 
@@ -247,7 +247,7 @@ function rename_over() {
             else {
                 const id = temp_node.id.replace(name, rn.value)
                 if (parent.children!.some(n => n.id === id)) {
-                    notif_warning('不能与已有文件重名！')
+                    notif_warning('不能與已有檔案重名！')
                     _rinput.value?.focus()
                     _rinput.value?.select()
 
@@ -262,7 +262,7 @@ function rename_over() {
                         temp_node.name = id
                         parent.children![temp_i] = temp_node
                     }, () => {
-                        notif_negative('缓存文件被删除，请重新打开EPUB！')
+                        notif_negative('快取檔案被刪除，請重新開啟EPUB！')
                     })
                 }
             }
@@ -370,7 +370,7 @@ function set_semantic_over() {
               @click="new_html(i)"
             >
               <q-item-section>
-                新建空白文档
+                新增空白文件
               </q-item-section>
             </q-item>
             <q-item
@@ -380,7 +380,7 @@ function set_semantic_over() {
               @click="new_css"
             >
               <q-item-section>
-                新建空白样式
+                新增空白樣式
               </q-item-section>
             </q-item>
             <q-item
@@ -390,7 +390,7 @@ function set_semantic_over() {
               @click="link_to_style(node)"
             >
               <q-item-section>
-                链接样式文件
+                連結樣式檔案
               </q-item-section>
             </q-item>
             <q-item
@@ -400,7 +400,7 @@ function set_semantic_over() {
               @click="remove_file(node)"
             >
               <q-item-section>
-                删除
+                刪除
               </q-item-section>
             </q-item>
             <q-item
@@ -410,7 +410,7 @@ function set_semantic_over() {
               @click="rename(node, i)"
             >
               <q-item-section>
-                重命名
+                重新命名
               </q-item-section>
             </q-item>
             <q-item
@@ -418,7 +418,7 @@ function set_semantic_over() {
               clickable
             >
               <q-item-section>
-                批量
+                批次
               </q-item-section>
               <q-item-section side>
                 <div
@@ -437,14 +437,14 @@ function set_semantic_over() {
                     clickable
                     @click="show_mul_remove = true"
                   >
-                    <q-item-section>删除</q-item-section>
+                    <q-item-section>刪除</q-item-section>
                   </q-item>
                   <q-item
                     v-close-popup
                     clickable
                     @click="show_mul_rename = true"
                   >
-                    <q-item-section>重命名</q-item-section>
+                    <q-item-section>重新命名</q-item-section>
                   </q-item>
                 </q-list>
               </q-menu>
@@ -456,7 +456,7 @@ function set_semantic_over() {
                 @click="add_nav_to_spine(node)"
               >
                 <q-item-section>
-                  {{ epub.nav_in_spine ? '移出书脊' : '添加到书脊' }}
+                  {{ epub.nav_in_spine ? '移出閱讀順序' : '新增到閱讀順序' }}
                 </q-item-section>
               </q-item>
               <q-item
@@ -465,7 +465,7 @@ function set_semantic_over() {
                 @click="epub.gen_ncx_for_epub2"
               >
                 <q-item-section>
-                  为ePub2生成NCX和GUIDE
+                  為 EPUB 2 產生 NCX 與 GUIDE
                 </q-item-section>
               </q-item>
             </template>
@@ -475,7 +475,7 @@ function set_semantic_over() {
               @click="add_file(node)"
             >
               <q-item-section>
-                添加文件
+                新增檔案
               </q-item-section>
             </q-item>
 
@@ -486,7 +486,7 @@ function set_semantic_over() {
               @click="add_semantic(node)"
             >
               <q-item-section>
-                添加语义
+                新增語意
               </q-item-section>
             </q-item>
 
@@ -502,7 +502,7 @@ function set_semantic_over() {
               @click="set_cover(node)"
             >
               <q-item-section>
-                设为封面
+                設為封面
               </q-item-section>
             </q-item>
           </q-list>

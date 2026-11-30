@@ -55,13 +55,13 @@ function edit_meta(e: Event, item: Record<string, any>) {
           {{ item.textContent }}
         </div>  
         <div
-          title="新增属性"
+          title="新增屬性"
           class="i-ic:round-post-add"
           pointer
           @click="emit('add-child', item)"
         />
         <div
-          title="删除"
+          title="刪除"
           class="i-ic:baseline-delete"
           pointer
           @click="emit('remove', item)"
@@ -86,7 +86,7 @@ function edit_meta(e: Event, item: Record<string, any>) {
               {{ child.textContent }}
             </div>
             <div
-              title="删除"
+              title="刪除"
               class="i-ic:baseline-delete"
               pointer
               @click="emit('remove-child', item, child)"
@@ -109,13 +109,13 @@ function edit_meta(e: Event, item: Record<string, any>) {
           {{ item.textContent }}
         </div>
         <div
-          title="新增属性"
+          title="新增屬性"
           class="i-ic:round-post-add"
           pointer
           @click="emit('add-child', item)"
         />
         <div
-          title="删除"
+          title="刪除"
           class="i-ic:baseline-delete"
           pointer
           @click="emit('remove', item)"

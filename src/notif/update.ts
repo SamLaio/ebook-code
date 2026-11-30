@@ -3,7 +3,7 @@ import { check } from '@tauri-apps/plugin-updater'
 
 async function check_update(confirm = true) {
     const update = await check().catch(() => {
-        message('检查更新失败，请检查网络！')
+        message('檢查更新失敗，請檢查網路！')
 
         return null
     })
@@ -13,8 +13,8 @@ async function check_update(confirm = true) {
         if (cur_major < major 
             || cur_major === major && cur_minor < minor 
             || cur_major === major && cur_minor === minor && cur_patch < patch) {
-            const yes = await ask(`发现新版本${update.version}，是否前往下载？`, {
-                title: '检查更新',
+            const yes = await ask(`發現新版本${update.version}，是否前往下載？`, {
+                title: '檢查更新',
                 okLabel: '更新',
                 cancelLabel: '取消',
             })
@@ -23,11 +23,11 @@ async function check_update(confirm = true) {
             }
         }
         else if (confirm) {
-            message('已经是最新版本！')
+            message('已經是最新版本！')
         }
     }
     else if (confirm) {
-        message('已经是最新版本！')
+        message('已經是最新版本！')
     }
 }
 

@@ -2,9 +2,9 @@ use std::path::PathBuf;
 
 pub fn data_root() -> PathBuf {
     std::env::current_exe()
-        .expect("无法获取程序路径")
+        .expect("無法獲取程式路徑")
         .parent()
-        .expect("无法获取程序目录")
+        .expect("無法獲取程式目錄")
         .join("EbookCodeData")
 }
 

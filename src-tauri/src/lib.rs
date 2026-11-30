@@ -137,7 +137,7 @@ pub fn run() {
 
     let data_root = open::directory::data_root();
     std::fs::create_dir_all(&*FOLDER)
-        .expect("无法创建 EXE 旁的 EbookCodeData，请将程序移至可写入的文件夹");
+        .expect("無法建立 EXE 旁的 EbookCodeData，請將程式移至可寫入的資料夾");
     let mut context = tauri::generate_context!();
     let window_config = context.config_mut().app.windows.remove(0);
 
@@ -146,7 +146,7 @@ pub fn run() {
         .setup(move |app| {
             let api = warp::path("static")
                 .and(warp::fs::dir(FOLDER.as_ref() as &Path))
-                .or(warp::any().map(|| "暂无预览".to_string()));
+                .or(warp::any().map(|| "暫無預覽".to_string()));
             let (address, server) = warp::serve(api).try_bind_ephemeral(([127, 0, 0, 1], 0))?;
             app.manage(PreviewPort(address.port()));
             tauri::async_runtime::spawn(server);

@@ -30,7 +30,7 @@ function set_cover() {
 }
 async function open_cover() {
     const file = await open({
-        title: '选择封面',
+        title: '選擇封面',
         filters: [
             { name: 'Image', extensions: ['jpg', 'png', 'svg', 'webp', 'avif', 'gif', 'ico', 'bmp', 'tif', 'tiff', 'svgz'] },
         ],
@@ -72,7 +72,7 @@ async function open_cover() {
     >
       <q-bar v-move>
         <div>
-          设置封面
+          設定封面
         </div>
         <q-space />
 
@@ -128,7 +128,7 @@ async function open_cover() {
         w="fit"
       >
         <q-btn
-          label="确定"
+          label="確定"
           @click="set_cover"
         />
         <q-btn
@@ -137,7 +137,7 @@ async function open_cover() {
         />
         <q-btn
           m="l-50"
-          label="打开文件"
+          label="開啟檔案"
           @click="open_cover"
         />
       </div>

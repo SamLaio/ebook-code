@@ -75,7 +75,7 @@ const repl = computed(() => {
 })
 
 const total = computed(() => {
-    return `${counter.value.found}个文件中有${counter.value.total}个结果`
+    return `${counter.value.found}個檔案中有${counter.value.total}個結果`
 })
 
 async function replace() {
@@ -139,7 +139,7 @@ function regexp_error_tips() {
       m="x-5"
       text="20 bold"
     >
-      搜索
+      搜尋
     </div>
   </TitleBanner>
   <div
@@ -164,7 +164,7 @@ function regexp_error_tips() {
       :dark="theme.dark"
       debounce="500"
       outlined
-      label="替换"
+      label="取代"
       dense
       tabindex="100"
     >
@@ -178,7 +178,7 @@ function regexp_error_tips() {
             v-if="!disable_replace"
             :delay="500"
           >
-            全部替换
+            全部取代
           </q-tooltip>
         </q-btn>
       </template>
@@ -194,14 +194,14 @@ function regexp_error_tips() {
       <q-checkbox
         v-model="multi_line"
         dense
-        label="多行匹配"
+        label="多行比對"
       />
     </div>
     <div>
       <q-checkbox
         v-model="dot"
         dense
-        label="允许点匹配换行符"
+        label="允許 . 比對換行字元"
       />
     </div>
   </div>
@@ -231,10 +231,10 @@ function regexp_error_tips() {
       unelevated
       :rounded="false"
       :options="[
-        { label: '行内', value: 1 },
+        { label: '行內', value: 1 },
         { label: '整行', value: 2 },
         { label: '原始', value: 3 },
-        { label: '替换', value: 4 },
+        { label: '取代', value: 4 },
       ]"
     />
     <q-scroll-area

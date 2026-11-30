@@ -16,7 +16,7 @@ pub struct SaveOption {
 pub fn save_to(input_dir: &str, output_dir: &str) -> anyhow::Result<()> {
     let full_path = format_dir(input_dir, "");
     let prefix = Path::new(&full_path);
-    anyhow::ensure!(prefix.is_dir(), "书籍缓存不存在：{}", prefix.display());
+    anyhow::ensure!(prefix.is_dir(), "書籍快取不存在：{}", prefix.display());
     let output_path = Path::new(&output_dir);
     let folder = output_path
         .parent()
@@ -28,11 +28,11 @@ pub fn save_to(input_dir: &str, output_dir: &str) -> anyhow::Result<()> {
 
     anyhow::ensure!(
         fs::read(prefix.join("mimetype"))? == b"application/epub+zip",
-        "无效的 EPUB mimetype"
+        "無效的 EPUB mimetype"
     );
     anyhow::ensure!(
         !fs::canonicalize(folder)?.starts_with(fs::canonicalize(prefix)?),
-        "不能保存到书籍缓存目录内"
+        "不能儲存到書籍快取目錄內"
     );
 
     let option_zip = FileOptions::default()
@@ -59,7 +59,7 @@ pub fn save_to(input_dir: &str, output_dir: &str) -> anyhow::Result<()> {
             }
             anyhow::ensure!(
                 !dir_entry.file_type().is_symlink(),
-                "缓存中不能包含符号链接"
+                "快取中不能包含符號連結"
             );
             if entry_path.is_file() {
                 zip.start_file(dir, option_zip)?;

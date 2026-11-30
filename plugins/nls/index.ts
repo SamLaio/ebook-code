@@ -94,10 +94,11 @@ export default function(options: Options): Plugin {
                 && !/esm[/\\]vs[/\\].*nls\.js/.test(filepath)
             ) {
                 const re = /monaco-editor[/\\]esm[/\\](.+)(?=\.js)/
-                if (re.exec(filepath) && code.includes('localize(')) {
-                    let path = RegExp.$1
+                const match = re.exec(filepath)
+                if (match && /\blocalize2?\(/.test(code)) {
+                    let path = match[1]
                     path = path.replace(/\\/g, '/')
-                    code = code.replace(/localize\(/g, `localize('${path}', `)
+                    code = code.replace(/\b(localize2?)\(/g, `$1('${path}', `)
 
                     return {
                         code: code,
@@ -137,7 +138,7 @@ function transformLocalizeFuncCode(
         // }
 
         // console.log(path, JSON.parse(CURRENT_LOCALE_DATA)[path])
-        code = code.replace(/localize\(/g, `localize('${path}', `)
+        code = code.replace(/\b(localize2?)\(/g, `$1('${path}', `)
     }
 
     return code
@@ -209,7 +210,7 @@ function _format(message, args) {
 // ------------------------invoke----------------------------------------
     export function localize(path, data, defaultMessage, ...args) {
         if (typeof data === 'number') {
-            return _format(lookupMessage(data, message), args);
+            return _format(lookupMessage(data, defaultMessage), args);
         }
         var key = typeof data === 'object' ? data.key : data;
         var data = ${CURRENT_LOCALE_DATA} || {};
@@ -238,18 +239,11 @@ function lookupMessage(index, fallback) {
 /**
  * @skipMangle
  */
-export function localize2(data /* | number when built */, originalMessage, ...args) {
-    let message;
-    if (typeof data === 'number') {
-        message = lookupMessage(data, originalMessage);
-    }
-    else {
-        message = originalMessage;
-    }
-    const value = _format(message, args);
+export function localize2(path, data, originalMessage, ...args) {
+    const value = localize(path, data, originalMessage, ...args);
     return {
         value,
-        original: originalMessage === message ? value : _format(originalMessage, args)
+        original: _format(originalMessage, args)
     };
 }
   

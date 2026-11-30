@@ -57,8 +57,8 @@ app_window.onCloseRequested(async event => {
         return
     }
     if (changed.dirty) {
-        const conf = await ask('当前文件尚未保存，是否继续？', {
-            title: '确认',
+        const conf = await ask('目前檔案尚未儲存，是否繼續？', {
+            title: '確認',
             okLabel: '是',
             cancelLabel: '否',
         })

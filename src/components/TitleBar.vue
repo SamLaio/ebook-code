@@ -49,14 +49,14 @@ const recent = useRecent()
 // 文件
 async function open_epub_file() {
     if (epub.is_working || epub.is_saving) {
-        notif_negative('当前文件尚未处理完毕，请稍后再试。')
+        notif_negative('目前檔案尚未處理完畢，請稍後再試。')
 
         return
     }
 
     if (changed.dirty) {
-        const conf = await ask('当前文件尚未保存，是否继续？', {
-            title: '确认',
+        const conf = await ask('目前檔案尚未儲存，是否繼續？', {
+            title: '確認',
             okLabel: '是',
             cancelLabel: '否',
         })
@@ -71,7 +71,7 @@ async function open_epub_file() {
     const file = await open({
         filters: [
             {
-                name: '打开EPUB文件',
+                name: '開啟 EPUB 檔案',
                 extensions: ['epub'],
             },
         ],
@@ -85,8 +85,8 @@ async function open_epub_file() {
 
 async function create_epub(version: number) {
     if (changed.dirty) {
-        const conf = await ask('当前文件尚未保存，是否继续？', {
-            title: '确认',
+        const conf = await ask('目前檔案尚未儲存，是否繼續？', {
+            title: '確認',
             okLabel: '是',
             cancelLabel: '否',
         })
@@ -113,7 +113,7 @@ async function save_epub() {
         return save_epub_to()
     }
     else if (epub.is_working || epub.is_saving) {
-        notif_negative('当前文件尚未处理完毕，请稍后再试。')
+        notif_negative('目前檔案尚未處理完畢，請稍後再試。')
   
         return
     }
@@ -127,19 +127,19 @@ async function save_epub_to() {
         return
     }
     if (epub.is_working || epub.is_saving) {
-        notif_negative('当前文件尚未处理完毕，请稍后再试。')
+        notif_negative('目前檔案尚未處理完畢，請稍後再試。')
 
         return
     }
     const path = await save({
         filters: [
             {
-                name: '保存EPUB文件',
+                name: '儲存 EPUB 檔案',
                 extensions: ['epub'],
                 
             },
         ],
-        defaultPath: epub.save_path || 'Unnamed.epub',
+        defaultPath: epub.save_path || '未命名.epub',
     })
 
     if (path) {
@@ -162,11 +162,11 @@ async function save_to_path(path: string) {
         await invoke_save_epub(epub.dir, path)
         epub.save_path = path
         recent.add(path)
-        notif_positive('文件已保存')
+        notif_positive('檔案已儲存')
     }
     catch (error) {
         changed.dirty = true
-        notif_negative(`保存失败：${String(error)}`)
+        notif_negative(`儲存失敗：${String(error)}`)
     }
     finally {
         epub.is_saving = false
@@ -174,8 +174,8 @@ async function save_to_path(path: string) {
 }
 async function close_epub() {
     if (changed.dirty) {
-        const conf = await ask('当前文件尚未保存，是否继续？', {
-            title: '确认',
+        const conf = await ask('目前檔案尚未儲存，是否繼續？', {
+            title: '確認',
             okLabel: '是',
             cancelLabel: '否',
         })
@@ -197,7 +197,7 @@ function edit_metadata() {
     if (!node) {
         node = reactive({
             id: 'metadata',
-            name: '元数据编辑',
+            name: '中繼資料編輯',
             icon: 'i-vscode-icons:file-type-maya',
             type: 'metadata',
         })
@@ -217,7 +217,7 @@ function toggle_preview() {
 // 帮助
 function about() {
     getVersion().then(version => {
-        message(`Ebook Code v${version.replace('+', '.')}\n作者：Taiyuuki\n项目主页：https://github.com/taiyuuki/eb-code`, { title: '关于' })
+        message(`Ebook Code v${version.replace('+', '.')}\n作者：Taiyuuki\n專案首頁：https://github.com/taiyuuki/eb-code`, { title: '關於' })
     })
 }
 
@@ -251,7 +251,7 @@ function insert_split_marker() {
 
             const origin_dom = check_xml(text)
             if (!origin_dom) {
-                notif_negative('不能在这里插入标记！')
+                notif_negative('不能在這裡插入標記！')
 
                 return
             }
@@ -286,7 +286,7 @@ async function split_at_cursor() {
 
             const origin_dom = check_xml(text)
             if (!origin_dom) {
-                notif_negative('不能在这里分割文件！')
+                notif_negative('不能在這裡分割檔案！')
 
                 return
             }
@@ -322,12 +322,12 @@ async function split_at_cursor() {
                         await epub.new_html(i, domToXml(origin_dom))
                     }
                     catch(_e) {
-                        notif_negative('不能在这里分割文件！')
+                        notif_negative('不能在這裡分割檔案！')
                     }
                 }
             }
             else {
-                notif_negative('不能在这里分割文件！')
+                notif_negative('不能在這裡分割檔案！')
             }
         }
 
@@ -352,7 +352,7 @@ async function split_at_marker() {
         
         const origin_dom = check_xml(code)
         if (!origin_dom) {
-            message(`${id}文件格式错误！`, { title: '错误' })
+            message(`${id}檔案格式錯誤！`, { title: '錯誤' })
 
             return
         }
@@ -438,7 +438,7 @@ defineExpose({
     </div>
     <q-btn
       :ripple="false"
-      label="文件"
+      label="檔案"
       unelevated
       square
       flat
@@ -453,12 +453,12 @@ defineExpose({
             @click="open_epub_file"
           >
             <q-item-section>
-              打开
+              開啟
             </q-item-section>
           </q-item>
           <q-item clickable>
             <q-item-section>
-              新建
+              新增
             </q-item-section>
             <q-item-section side>
               <div
@@ -497,7 +497,7 @@ defineExpose({
             @click="save_epub"
           >
             <q-item-section>
-              保存
+              儲存
             </q-item-section>
           </q-item>
           <q-item
@@ -507,7 +507,7 @@ defineExpose({
             @click="save_epub_to"
           >
             <q-item-section>
-              另存为
+              另存為
             </q-item-section>
           </q-item>
           <q-separator class="sprt" />
@@ -518,7 +518,7 @@ defineExpose({
             @click="close_epub"
           >
             <q-item-section>
-              关闭当前文件
+              關閉目前檔案
             </q-item-section>
           </q-item>
           <q-separator class="sprt" />
@@ -536,7 +536,7 @@ defineExpose({
     </q-btn>
     <q-btn
       :ripple="false"
-      label="编辑"
+      label="編輯"
       unelevated
       square
       flat
@@ -552,7 +552,7 @@ defineExpose({
             @click="undo"
           >
             <q-item-section>
-              撤销
+              復原
             </q-item-section>
           </q-item>
           <q-item
@@ -573,7 +573,7 @@ defineExpose({
             @click="split_at_cursor"
           >
             <q-item-section>
-              在光标位置拆分
+              在游標位置分割
             </q-item-section>
           </q-item>
           <q-item
@@ -583,7 +583,7 @@ defineExpose({
             @click="split_at_marker"
           >
             <q-item-section>
-              在标记位置拆分
+              在標記位置分割
             </q-item-section>
           </q-item>
         </q-list>
@@ -607,7 +607,7 @@ defineExpose({
             @click="insert_file"
           >
             <q-item-section>
-              文件
+              檔案
             </q-item-section>
           </q-item>
           <q-item
@@ -617,7 +617,7 @@ defineExpose({
             @click="insert_split_marker"
           >
             <q-item-section>
-              拆分标记
+              分割標記
             </q-item-section>
           </q-item>
         </q-list>
@@ -625,7 +625,7 @@ defineExpose({
     </q-btn>
     <q-btn
       :ripple="false"
-      label="书籍"
+      label="書籍"
       unelevated
       square
       flat
@@ -641,7 +641,7 @@ defineExpose({
             @click="cover_setting = true"
           >
             <q-item-section>
-              封面设置
+              封面設定
             </q-item-section>
           </q-item>
           <q-item
@@ -651,7 +651,7 @@ defineExpose({
             @click="edit_metadata"
           >
             <q-item-section>
-              编辑元数据
+              編輯中繼資料
             </q-item-section>
           </q-item>
           <q-item
@@ -661,7 +661,7 @@ defineExpose({
             @click="contents_setting = true"
           >
             <q-item-section>
-              编辑目录
+              編輯目錄
             </q-item-section>
           </q-item>
         </q-list>
@@ -669,7 +669,7 @@ defineExpose({
     </q-btn>
     <q-btn
       :ripple="false"
-      label="视图"
+      label="檢視"
       unelevated
       square
       flat
@@ -682,7 +682,7 @@ defineExpose({
             @click="toggle_preview"
           >
             <q-item-section>
-              预览
+              預覽
             </q-item-section>
             <q-item-section
               side
@@ -706,7 +706,7 @@ defineExpose({
     </q-btn>
     <q-btn
       :ripple="false"
-      label="帮助"
+      label="說明"
       unelevated
       square
       flat
@@ -719,7 +719,7 @@ defineExpose({
             @click="check_update()"
           >
             <q-item-section>
-              检查更新
+              檢查更新
             </q-item-section>
           </q-item>
           <q-item
@@ -728,7 +728,7 @@ defineExpose({
             @click="about"
           >
             <q-item-section>
-              关于
+              關於
             </q-item-section>
           </q-item>
         </q-list>

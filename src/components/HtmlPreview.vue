@@ -38,14 +38,14 @@ function close_preview() {
       flex="~ justify-between items-center"
     >
       <div text="20 bold">
-        预览
+        預覽
       </div>
       <div
         class="i-ic:baseline-close"
         h="36"
         w="36"
         pointer
-        title="关闭预览"
+        title="關閉預覽"
         op="60 hover:100"
         @click="close_preview"
       />

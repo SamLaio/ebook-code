@@ -43,12 +43,12 @@ function set_theme(t: string) {
     >
       <MenuIcon
         name="read-book"
-        tip="打开"
+        tip="開啟"
         @click="emit('open')"
       />
       <MenuIcon
         name="save-file"
-        tip="保存"
+        tip="儲存"
         :disable="!epub.editable"
         @click="epub.editable && emit('save')"
       />
@@ -59,12 +59,12 @@ function set_theme(t: string) {
       />
       <MenuIcon
         name="create-epub-2"
-        tip="新建ePub2"
+        tip="新增ePub2"
         @click="emit('create', 2)"
       />
       <MenuIcon
         name="create-epub-3"
-        tip="新建ePub3"
+        tip="新增ePub3"
         @click="emit('create', 3)"
       />
       <q-separator
@@ -74,19 +74,19 @@ function set_theme(t: string) {
       />
       <MenuIcon
         name="separator"
-        tip="插入拆分标记"
+        tip="插入分割標記"
         :disable="!epub.editable"
         @click="emit('insert-marker')"
       />
       <MenuIcon
         name="separator-horizontal"
-        tip="在标记处分割"
+        tip="在標記處分割"
         :disable="!epub.editable"
         @click="emit('split-at-marker')"
       />
       <MenuIcon
         name="separator-vertical"
-        tip="在光标处分割"
+        tip="在游標處分割"
         :disable="!epub.editable"
         @click="emit('split-at-cursor')"
       />
@@ -97,7 +97,7 @@ function set_theme(t: string) {
       />
       <MenuIcon
         name="image"
-        tip="添加文件"
+        tip="新增檔案"
         :disable="!epub.editable"
         @click="emit('insert-file')"
       />
@@ -108,7 +108,7 @@ function set_theme(t: string) {
       />
       <MenuIcon
         name="epub-meta"
-        tip="元数据"
+        tip="中繼資料"
         :disable="!epub.editable"
         @click="epub.editable && emit('meta')"
       />
@@ -120,7 +120,7 @@ function set_theme(t: string) {
       />
       <MenuIcon
         name="contents"
-        tip="目录"
+        tip="目錄"
         :disable="!epub.editable"
         @click="epub.editable && emit('contents')"
       />
@@ -131,13 +131,13 @@ function set_theme(t: string) {
       />
       <MenuIcon
         name="search"
-        tip="全书搜索"
+        tip="全書搜尋"
         :disable="!epub.editable"
         @click="router.push('/search')"
       />
       <MenuIcon
         name="eyes"
-        tip="预览"
+        tip="預覽"
         :disable="!epub.editable"
         @click="epub.editable && emit('preview')"
       />
@@ -147,7 +147,7 @@ function set_theme(t: string) {
       square
       outlined
       dense
-      label="主题"
+      label="主題"
       popup-content-class="bg-var-eb-bg text-var-eb-fg"
       color="fg"
       w="175"

@@ -18,7 +18,7 @@ const epub = useEPUB()
     z-2
   >
     <div v-show="epub.editable">
-      {{ epub.save_path || 'Unnamed.epub' }} <span v-show="changed.dirty">*</span> - epub {{ epub.version }}
+      {{ epub.save_path || '未命名.epub' }} <span v-show="changed.dirty">*</span> - epub {{ epub.version }}
     </div>
     <div flex="~">
       <div
@@ -28,7 +28,7 @@ const epub = useEPUB()
         <div
           middle
         >
-          保存中 
+          儲存中
         </div>
         <div
           h="15"

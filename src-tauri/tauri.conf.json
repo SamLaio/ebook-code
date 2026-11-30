@@ -53,8 +53,8 @@
       "nsis": {
         "compression": "lzma",
         "languages": [
-          "SimpChinese",
           "TradChinese",
+          "SimpChinese",
           "English"
         ]
       },
@@ -64,7 +64,7 @@
         "type": "downloadBootstrapper"
       },
       "wix": {
-        "language": "zh-CN"
+        "language": "zh-TW"
       }
     }
   },
