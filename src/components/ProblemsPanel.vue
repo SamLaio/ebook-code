@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { useProblems } from '@/stores/problems'
+import { useArchive } from '@/stores/archive'
 
 const problems = useProblems()
+const archive = useArchive()
 const filter = ref('all')
 const search = ref('')
 const results = computed(() => problems.problems.filter(p => (filter.value === 'all' || p.severity === filter.value)
@@ -22,6 +24,7 @@ const results = computed(() => problems.problems.filter(p => (filter.value === '
         class="problems-stale"
       >結果已過期，請重新檢查</span>
       <q-space />
+      <q-btn flat dense label="安全自動修復…" :disable="!problems.checked || problems.stale || problems.running || archive.busy" @click="archive.previewRepair" />
       <q-btn
         flat
         dense

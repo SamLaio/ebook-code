@@ -30,4 +30,15 @@ EPUB 3.3 §4.2.2 允許一般書籍資源位於容器根目錄下的任意適當
 - XML 格式錯誤、失效本機連結、數位簽章、腳本、base、srcset、跳脫 CSS URL 或無法讀取的文字資源，會阻止套用；不猜測其引用含義。
 - 先預演，再寫入全新工作副本；成功建立整理前 EPUB 備份後才切換編輯狀態。原 EPUB 檔案只有在使用者儲存時才更新。
 
-備份位於 EXE 旁的 `EbookCodeData/backups`，可在同一本書的「書籍 → 整理前備份與還原」還原，或日後直接開啟備份 EPUB。還原會取代目前工作副本的內容。
+備份位於 EXE 旁的 `EbookCodeData/backups`，可在同一本書的「書籍 → 變更前備份與還原」還原，或日後直接開啟備份 EPUB。還原會取代目前工作副本的內容。
+
+## 安全自動修復
+
+檢查後可按問題面板的「安全自動修復…」，先檢視逐檔文字差異，再決定是否套用。規格依據仍是上表的公開規格；[Calibre Editor](https://manual.calibre-ebook.com/en/edit.html#checking-the-book) 與本機 epub223 的 `docs/repair.md`、`epub3itizer/repair.py` 僅供修復流程與保守處理方式參考。
+
+- 本機連結目標不存在，但大小寫不敏感比對恰有一個既有資源時，修正路徑大小寫，保留 query 與 fragment。不以相似檔名猜測遺失目標。
+- EPUB 3 缺少或只有一個無效的 `dcterms:modified` 時，補上／修正為 UTC 時間；有其他修復時同步更新時間。
+- EPUB 3 缺少 manifest 的 `nav` 標記，而且只有一個含 toc 結構的 XHTML 候選時，補上 `nav`，保留其他 properties。
+- 不猜修重複 ID、未知錨點、遺失資源、XML 語法錯誤或有歧義的導覽。含 base 的文件略過，數位簽章書籍拒絕自動修復。不刪除正文、ID、字型或連結來消除錯誤。
+
+套用前建立 `before-repair` EPUB 備份，修改全新工作副本，套用後重新檢查；仍須儲存才會更新原 EPUB。這不是完整的 EPUBCheck 自動修復器。

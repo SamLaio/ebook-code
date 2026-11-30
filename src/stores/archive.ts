@@ -9,6 +9,8 @@ import type { ArchivePlan } from '@/utils/archive'
 import type { BookFiles } from '@/utils/book-check'
 import { checkBook } from '@/utils/book-check'
 import type { EpubContent } from '@/components/types'
+import { planRepair } from '@/utils/book-repair'
+import type { RepairChange } from '@/utils/book-repair'
 
 export const useArchive = defineStore('archive', () => {
     const epub = useEPUB()
@@ -21,6 +23,9 @@ export const useArchive = defineStore('archive', () => {
     const revision = ref(-1)
     const dir = ref('')
     const backup = ref('')
+    const mode = ref<'archive' | 'repair'>('archive')
+    const repairs = ref<RepairChange[]>([])
+    const hasChanges = computed(() => !!plan.value && (plan.value.moves.length > 0 || Object.keys(plan.value.texts).length > 0))
     let originalPath = ''
     const stale = computed(() => changed.revision !== revision.value || epub.dir !== dir.value)
 
@@ -32,12 +37,14 @@ export const useArchive = defineStore('archive', () => {
         }
     })
 
-    async function preview() {
+    async function prepare(operation: 'archive' | 'repair') {
         if (busy.value || epub.is_working || epub.is_saving || !epub.editable) return
         visible.value = true
         busy.value = true
         error.value = ''
         plan.value = undefined
+        mode.value = operation
+        repairs.value = []
         try {
             await problems.check()
             if (problems.error) throw new Error(problems.error)
@@ -45,14 +52,16 @@ export const useArchive = defineStore('archive', () => {
             const startRevision = changed.revision
             const files = await invoke<BookFiles>('book_snapshot', { dir: startDir })
             if (epub.dir !== startDir || changed.revision !== startRevision) throw new Error('書籍已變更，請重新預覽。')
-            const next = planArchive(files)
+            const repair = operation === 'repair' ? planRepair(files) : undefined
+            const next = repair ?? planArchive(files)
+            repairs.value = repair?.changes ?? []
             const before = checkBook(files)
             const after = checkBook(next.files)
-            if (before.some(p => ['xml-invalid', 'link-missing', 'fragment-missing', 'resource-missing', 'container-rootfile'].includes(p.code))) {
+            if (operation === 'archive' && before.some(p => ['xml-invalid', 'link-missing', 'fragment-missing', 'resource-missing', 'container-rootfile'].includes(p.code))) {
                 throw new Error('請先修正問題面板中的 XML、遺失資源與失效連結，再進行自動歸檔。')
             }
             if (after.filter(p => p.severity === 'error').length > before.filter(p => p.severity === 'error').length) {
-                throw new Error('歸檔預演產生新的規格錯誤，已停止套用。')
+                throw new Error('變更預演產生新的規格錯誤，已停止套用。')
             }
             plan.value = next
             expected.value = files
@@ -62,9 +71,12 @@ export const useArchive = defineStore('archive', () => {
         catch (reason) { error.value = String(reason) }
         finally { busy.value = false }
     }
+    const preview = () => prepare('archive')
+    const previewRepair = () => prepare('repair')
+    const refreshPreview = () => prepare(mode.value)
 
     async function apply() {
-        if (busy.value || !plan.value?.moves.length || !expected.value || stale.value) return
+        if (busy.value || !hasChanges.value || !plan.value || !expected.value || stale.value) return
         busy.value = true
         epub.is_working = true
         error.value = ''
@@ -72,7 +84,7 @@ export const useArchive = defineStore('archive', () => {
         try {
             if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
             const result = await invoke<{ content: EpubContent, backup: string }>('archive_resources', {
-                dir: dir.value, moves: plan.value.moves, texts: plan.value.texts, expected: expected.value, chapters: plan.value.chapters,
+                dir: dir.value, moves: plan.value.moves, texts: plan.value.texts, expected: expected.value, chapters: plan.value.chapters, operation: mode.value,
             })
             backup.value = result.backup
             if (stale.value) throw new Error('整理期間書籍已變更，已保留原工作內容，請重新預覽。')
@@ -109,5 +121,5 @@ export const useArchive = defineStore('archive', () => {
         if (!error.value) await problems.check()
     }
 
-    return { visible, busy, error, plan, stale, backup, preview, apply, restore }
+    return { visible, busy, error, plan, stale, backup, mode, repairs, hasChanges, preview, previewRepair, refreshPreview, apply, restore }
 })

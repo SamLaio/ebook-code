@@ -1,8 +1,5 @@
 <script setup lang="ts">
-import { themes } from '@/editor/themes'
-import { NOT_SUPPORTED_THEMES } from '@/static'
 import { useEPUB } from '@/stores/epub'
-import { useTheme } from '@/stores/theme'
 
 const emit = defineEmits<{
     (e: 'open'): void,
@@ -18,21 +15,8 @@ const emit = defineEmits<{
     (e: 'insert-marker'): void
 }>()
 
-const theme = useTheme()
 const epub = useEPUB()
 const router = useRouter()
-
-const supported_themes = themes.filter(t => !NOT_SUPPORTED_THEMES.includes(t))
-const options = supported_themes
-    .map(t => t.split('-')
-        .map(t => t.charAt(0).toUpperCase() + t.slice(1))
-        .join(' '))
-
-const selected_theme = ref(options[supported_themes.indexOf(theme.shiki)])
-
-function set_theme(t: string) {
-    theme.set_theme(supported_themes[options.indexOf(t)])
-}
 </script>
 
 <template>
@@ -42,15 +26,14 @@ function set_theme(t: string) {
       text="#0088f0"
     >
       <MenuIcon
-        name="read-book"
-        tip="開啟"
-        @click="emit('open')"
+        name="create-epub-2"
+        tip="新增 EPUB 2"
+        @click="emit('create', 2)"
       />
       <MenuIcon
-        name="save-file"
-        tip="儲存"
-        :disable="!epub.editable"
-        @click="epub.editable && emit('save')"
+        name="create-epub-3"
+        tip="新增 EPUB 3"
+        @click="emit('create', 3)"
       />
       <q-separator
         m="x-10"
@@ -58,14 +41,15 @@ function set_theme(t: string) {
         class="sprt"
       />
       <MenuIcon
-        name="create-epub-2"
-        tip="新增ePub2"
-        @click="emit('create', 2)"
+        name="open-file"
+        tip="開啟 EPUB 檔案"
+        @click="emit('open')"
       />
       <MenuIcon
-        name="create-epub-3"
-        tip="新增ePub3"
-        @click="emit('create', 3)"
+        name="save-file"
+        tip="儲存"
+        :disable="!epub.editable"
+        @click="epub.editable && emit('save')"
       />
       <q-separator
         m="x-10"
@@ -142,19 +126,6 @@ function set_theme(t: string) {
         @click="epub.editable && emit('preview')"
       />
     </div>
-    <q-select
-      v-model="selected_theme"
-      square
-      outlined
-      dense
-      label="主題"
-      popup-content-class="bg-var-eb-bg text-var-eb-fg"
-      color="fg"
-      w="175"
-      :options="options"
-      :dark="theme.dark"
-      @update:model-value="set_theme"
-    />
   </div>
 </template>
 

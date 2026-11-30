@@ -2,9 +2,15 @@
 import { math_between } from '@taiyuuki/utils'
 import { useTheme } from '@/stores/theme'
 import { useOption } from '@/stores/option'
+import { themes } from '@/editor/themes'
+import { NOT_SUPPORTED_THEMES } from '@/static'
 
 const theme = useTheme()
 const option = useOption()
+const theme_options = themes.filter(value => !NOT_SUPPORTED_THEMES.includes(value)).map(value => ({
+    value,
+    label: value.split('-').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' '),
+}))
 
 const indent_error = computed(() => {
     return option.value.indent < 2 || option.value.indent > 10
@@ -54,6 +60,21 @@ option.$subscribe(() => {
     visible
     style="height: calc(100% - 115px);padding: 10px;"
   >
+    <div m="b-10">
+      <q-select
+        :model-value="theme.shiki"
+        :options="theme_options"
+        emit-value
+        map-options
+        square
+        outlined
+        dense
+        label="主題"
+        popup-content-class="bg-var-eb-bg text-var-eb-fg"
+        :dark="theme.dark"
+        @update:model-value="theme.set_theme"
+      />
+    </div>
     <div m="b-10">
       <q-input
         :model-value="option.value.indent"

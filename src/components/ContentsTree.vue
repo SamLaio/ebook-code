@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { ContentsNode } from './types'
 
-defineProps<{ contents: Record<number, ContentsNode>, edit: boolean }>()
+const props = defineProps<{ contents: Record<number, ContentsNode>, edit: boolean }>()
 const emit = defineEmits<{
+    (e: 'select', node: ContentsNode, event: KeyboardEvent | MouseEvent): void
+    (e: 'toggle', node: ContentsNode): void
     (e: 'open', node: ContentsNode): void
     (e: 'edit', node: ContentsNode): void
     (e: 'remove', node: ContentsNode): void
@@ -15,9 +17,14 @@ const emit = defineEmits<{
     (e: 'contextmenu', node: ContentsNode): void
 }>()
 
-function open(e: MouseEvent, node: ContentsNode) {
+function open(e: KeyboardEvent | MouseEvent, node: ContentsNode) {
     e.stopPropagation()
-    emit('open', node)
+    if (props.edit) emit('select', node, e)
+    else emit('open', node)
+}
+
+function emit_select(node: ContentsNode, event: KeyboardEvent | MouseEvent) {
+    emit('select', node, event)
 }
 
 function emit_open(node: ContentsNode) {
@@ -69,8 +76,8 @@ function expand(node: ContentsNode) {
 
 <template>
   <div
-    v-for="node in contents"
-    :key="node.id"
+    v-for="(node, index) in contents"
+    :key="index"
     select-none
   >
     <q-menu 
@@ -125,7 +132,7 @@ function expand(node: ContentsNode) {
           @click="emit_right(node)"
         >
           <q-item-section>
-            右移
+            進一層
           </q-item-section>
         </q-item>
         <q-item
@@ -134,7 +141,7 @@ function expand(node: ContentsNode) {
           @click="emit_left(node)"
         >
           <q-item-section>
-            左移
+            退一層
           </q-item-section>
         </q-item>
         <q-separator class="sprt" />
@@ -162,6 +169,7 @@ function expand(node: ContentsNode) {
       flex="~ justify-start items-center"
       @click="expand(node)"
     >
+      <input v-if="edit" type="checkbox" :checked="!!node.selected" :aria-label="`選取 ${node.title}`" class="contents-checkbox" @click.stop="emit('toggle', node)">
       <div
         v-if="node.children?.length"
         :class="node.expanded ? 'i-ic:outline-keyboard-arrow-down' : 'i-ic:outline-keyboard-arrow-right'"
@@ -180,7 +188,11 @@ function expand(node: ContentsNode) {
         m="l-5"
         flex="1"
         :class="{ 'list-selection': true, 'selected': node.selected }"
+        role="button"
+        tabindex="0"
         @click="open($event, node)"
+        @keydown.enter="open($event, node)"
+        @keydown.space.prevent="open($event, node)"
       >
         {{ node.title }}
       </div>
@@ -196,6 +208,8 @@ function expand(node: ContentsNode) {
         <ContentsTree
           :contents="node.children"
           :edit="edit"
+          @select="emit_select"
+          @toggle="emit('toggle', $event)"
           @open="emit_open"
           @edit="emit_edit"
           @remove="emit_remove"
@@ -211,3 +225,7 @@ function expand(node: ContentsNode) {
     </template>
   </div>
 </template>
+
+<style scoped>
+.contents-checkbox { margin: 4px 8px; width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--vscode-focusBorder, #80bfff); cursor: pointer; }
+</style>

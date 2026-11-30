@@ -19,6 +19,7 @@ import stores from '@/stores'
 import { usePreview } from '@/stores/preview'
 import { fmt_html } from '@/utils/format'
 import { pending_writes } from '@/editor/pending-writes'
+import { writeContents3 } from '@/utils/contents-document'
 
 /**
  * TODO: 统一变量命名
@@ -352,7 +353,7 @@ const useEPUB = defineStore('epub', {
         },
         parse_nav() {
             if (this.version.startsWith('3')) {
-                const item = opf.dom?.querySelector('item[properties="nav"]')
+                const item = opf.dom?.querySelector('item[properties~="nav"]')
                 this.nav_href = item?.getAttribute('href') || ''
                 this.nav_manifest_id = item?.getAttribute('id') || ''
                 this.nav_version = 3
@@ -392,7 +393,7 @@ const useEPUB = defineStore('epub', {
 
             if (this.nav_version === 3) {
                 const navs = contents.dom.querySelectorAll('nav')
-                const ol = Array.from(navs).find(nav => nav.getAttribute('epub:type') === 'toc')
+                const ol = Array.from(navs).find(nav => (nav.getAttribute('epub:type') ?? '').split(/\s+/).includes('toc'))
                     ?.querySelector('ol') 
 
                 const loop_stack: [Element | null | undefined, ContentsNode[], parent: ContentsNode | null][] = [[ol, this.contents_tree, null]]
@@ -728,37 +729,7 @@ const useEPUB = defineStore('epub', {
             return domToXml(dom, 'xml')
         },
         get_nav_epub3(dom: Document) {
-            const ol = document.createElement('ol')
-            const loop_stack: [HTMLOListElement, ContentsNode[]][] = [[ol, this.contents_tree]]
-
-            ol.appendChild(document.createTextNode('\n'))
-            while (loop_stack.length) {
-                const [ol, tree] = loop_stack.pop()!
-                tree.forEach(node => {
-                    const li = document.createElement('li')
-                    li.appendChild(document.createTextNode('\n'))
-                    const a = document.createElement('a')
-                    a.textContent = node.title
-                    a.href = node.id.replace(this.manifest_path, '')
-                    li.appendChild(a)
-                    li.appendChild(document.createTextNode('\n'))
-                    ol.appendChild(li)
-                    ol.appendChild(document.createTextNode('\n'))
-                    if (node.children?.length) {
-                        const ol = document.createElement('ol')
-                        li.appendChild(ol)
-                        loop_stack.push([ol, node.children])
-                    }
-                })
-                    
-            }
-
-            dom
-                ?.querySelector('nav[id="toc"]')
-                ?.querySelector('ol')
-                ?.replaceWith(ol)
-
-            return domToXml(dom)
+            return writeContents3(domToXml(dom), this.contents_tree, join(this.manifest_path, this.nav_href))
         },
         async save_contents() {
             const contents_xml = this.nav_version === 2 

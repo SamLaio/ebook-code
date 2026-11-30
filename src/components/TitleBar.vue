@@ -670,7 +670,7 @@ defineExpose({
             <q-item-section>自動歸檔資源…</q-item-section>
           </q-item>
           <q-item v-close-popup :disable="!archive.backup || archive.busy" clickable @click="archive.visible = true">
-            <q-item-section>整理前備份與還原…</q-item-section>
+            <q-item-section>變更前備份與還原…</q-item-section>
           </q-item>
           <q-item
             v-close-popup="epub.editable"

@@ -92,10 +92,11 @@ pub async fn archive_resources(
     texts: BTreeMap<String, String>,
     expected: BTreeMap<String, Option<String>>,
     chapters: Vec<String>,
+    operation: Option<String>,
 ) -> Result<ArchiveResult, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let original = book_directory(&dir)?;
-        if snapshot(&original)? != expected { return Err("書籍已變更，請重新產生歸檔預覽。".into()); }
+        if snapshot(&original)? != expected { return Err("書籍已變更，請重新產生變更預覽。".into()); }
         let staged = tempfile::Builder::new().prefix("archive-").tempdir_in(crate::open::directory::cache_root()).map_err(|e| e.to_string())?;
         stage(&original, staged.path(), &moves, &texts)?;
         let files = snapshot(staged.path())?;
@@ -103,7 +104,8 @@ pub async fn archive_resources(
         let container = fs::read_to_string(staged.path().join("META-INF/container.xml")).map_err(|e| e.to_string())?;
         let backup_root = crate::open::directory::data_root().join("backups");
         fs::create_dir_all(&backup_root).map_err(|e| e.to_string())?;
-        let backup = backup_root.join(format!("before-archive-{}.epub", uuid::Uuid::new_v4()));
+        let prefix = if operation.as_deref() == Some("repair") { "before-repair" } else { "before-archive" };
+        let backup = backup_root.join(format!("{prefix}-{}.epub", uuid::Uuid::new_v4()));
         crate::save::save_to(&dir, &backup.to_string_lossy()).map_err(|e| e.to_string())?;
         let next_dir = staged.path().file_name().unwrap().to_string_lossy().to_string();
         let content = serde_json::json!({ "dir": next_dir, "base_path": crate::open::directory::format_dir(&next_dir, ""), "paths": files.keys().collect::<Vec<_>>(), "chapters": chapters, "container": container, "save_path": "" });

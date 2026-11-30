@@ -11,7 +11,7 @@ export interface BookProblem {
 export type BookFiles = Record<string, string | null>
 
 // Resolve EPUB URLs independently of the Windows filesystem; never fetch external URLs.
-function resolveLink(source: string, href: string) {
+export function resolveLink(source: string, href: string) {
     if (/^[a-z][\w+.-]*:|^\/\//i.test(href)) {
         return null
     }

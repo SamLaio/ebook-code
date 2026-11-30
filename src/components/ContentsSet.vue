@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { arr_move, arr_remove, clone_deep } from '@taiyuuki/utils'
+import { arr_remove, clone_deep } from '@taiyuuki/utils'
 import { useCloned } from '@vueuse/core'
 import type { ContentsNode, FileNode } from './types'
 import { useEPUB } from '@/stores/epub'
@@ -11,6 +11,7 @@ import { notif_warning } from '@/notif'
 import { vScrollview } from '@/directives/v-scrollview'
 import { vMove } from '@/directives/v-move'
 import { invoke_gen_contents } from '@/invoke'
+import { flattenContents, moveContents, selectContents, selectedBranches } from '@/utils/contents-edit'
 
 const epub = useEPUB()
 const theme = useTheme()
@@ -22,90 +23,66 @@ const confirm_type = ref<'after' | 'before' | null>(null)
 const filter_target = ref('')
 let replacement: Record<string, [string, string][]> | null = null
 
-function select_contents(node: ContentsNode) {
-    if (selected_dirty_node) {
-        selected_dirty_node.selected = false
-    }
-    node.selected = true
+const selected_nodes = computed(() => flattenContents(dirty_contents.value).filter(node => node.selected))
+let selection_anchor: ContentsNode | null = null
+const selected_index = ref(-1)
+
+function clear_selection() {
+    flattenContents(dirty_contents.value).forEach(node => { node.selected = false })
+    selected_dirty_node = null
+    selection_anchor = null
+}
+
+function select_all() {
+    flattenContents(dirty_contents.value).forEach(node => { node.selected = true })
+    selected_dirty_node = selected_nodes.value[0] ?? null
+    selection_anchor = selected_dirty_node
+}
+
+function select_only(node: ContentsNode) {
+    selection_anchor = selectContents(dirty_contents.value, node, null, {})
     selected_dirty_node = node
 }
 
-const selected_index = ref(-1)
-
-function contents_up(node: ContentsNode) {
-    const tree = node.parent?.children ?? dirty_contents.value
-    const index = tree.indexOf(node)
-    if (index > 0) {
-        arr_move(tree, index, index - 1)
-    }
-}
-function contents_down(node: ContentsNode) {
-    const tree = node.parent?.children ?? dirty_contents.value
-    const index = tree.indexOf(node)
-    if (index < tree.length - 1) {
-        arr_move(tree, index, index + 1)
-    }
-}
-function contents_left(node: ContentsNode) {
-    if (!node.parent) {
+function select_contents(node: ContentsNode, event?: KeyboardEvent | MouseEvent) {
+    if (!event && node.selected) {
+        selected_dirty_node = node
         return
     }
-    const parent_tree = node.parent.parent?.children ?? dirty_contents.value
-    const current_tree = node.parent.children!
-    const ci = current_tree.indexOf(node)
-    if (ci >= 0) {
-        const afters = current_tree.splice(ci + 1, current_tree.length - 1)
-        if (node.parent.children!.length === 0) {
-            node.parent.children = undefined
-        }
-        afters.forEach(n => {
-            n.parent = node
-        })
-        if (node.children) {
-            node.children.push(...afters)
-        }
-        else {
-            node.expanded = true
-            node.children = afters
-        }
-        const pi = parent_tree.indexOf(node.parent)
-        arr_remove(current_tree, node)
-        node.parent = parent_tree[pi].parent
-        parent_tree.splice(pi + 1, 0, node)
-    }  
+    selection_anchor = selectContents(dirty_contents.value, node, selection_anchor, {
+        toggle: event?.ctrlKey || event?.metaKey,
+        range: event?.shiftKey,
+    })
+    selected_dirty_node = node.selected ? node : selected_nodes.value.at(-1) ?? null
 }
 
-function contents_right(node: ContentsNode) {
-    const tree = node.parent?.children ?? dirty_contents.value
-    const index = tree.indexOf(node)
-    if (index > 0) {
-        arr_remove(tree, node)
-        const parent = tree[index - 1]
-        node.parent = parent
-        if (parent.children) {
-            parent.children.push(node)
-        }
-        else {
-            parent.expanded = true
-            parent.children = [node]
-        }
-    }
+function toggle_contents(node: ContentsNode) {
+    selection_anchor = selectContents(dirty_contents.value, node, selection_anchor, { toggle: true })
+    selected_dirty_node = node.selected ? node : selected_nodes.value.at(-1) ?? null
 }
 
-function contents_remove(node: ContentsNode) {
-    const tree = node?.parent?.children ?? dirty_contents.value
-    arr_remove(tree, node)
-    if (selected_dirty_node && selected_dirty_node === node) {
-        selected_dirty_node.selected = false
-        selected_dirty_node = null
+function contents_move(direction: 'down' | 'left' | 'right' | 'up', node?: ContentsNode) {
+    if (node && !node.selected) select_only(node)
+    moveContents(dirty_contents.value, direction)
+}
+const contents_up = (node: ContentsNode) => contents_move('up', node)
+const contents_down = (node: ContentsNode) => contents_move('down', node)
+const contents_left = (node: ContentsNode) => contents_move('left', node)
+const contents_right = (node: ContentsNode) => contents_move('right', node)
+
+function contents_remove(node?: ContentsNode) {
+    if (node && !node.selected) select_only(node)
+    for (const selected of selectedBranches(dirty_contents.value)) {
+        const siblings = selected.parent?.children ?? dirty_contents.value
+        arr_remove(siblings, selected)
+        if (selected.parent && !siblings.length) selected.parent.children = undefined
     }
+    clear_selection()
 }
 
 function on_hide() {
-    if (selected_dirty_node) {
-        selected_dirty_node.selected = false
-        selected_dirty_node = null
-    }
+    clear_selection()
+    replacement = null
 }
 
 function on_show() {
@@ -115,32 +92,12 @@ function on_show() {
     }
     epub.load_contents_link()
     sync()
-}
-
-function contents_move(derection: 'down' | 'left' | 'right' | 'up') {
-    if (!selected_dirty_node) {
-        return
-    }
-    const node = selected_dirty_node
-    if (derection === 'up') {
-        contents_up(node)
-    }
-    else if (derection === 'down') {
-        contents_down(node)
-    }
-    else if (derection === 'left') {
-        contents_left(node)
-    }
-    else if (derection === 'right') {
-        contents_right(node)
-    }
+    clear_selection()
+    replacement = null
 }
 
 async function save_contents() {
-    if (selected_dirty_node) {
-        selected_dirty_node.selected = false
-        selected_dirty_node = null
-    }
+    clear_selection()
     if (replacement && Object.keys(replacement).length > 0) {
         await invoke_gen_contents(epub.dir, replacement).finally(() => {
             replacement = null
@@ -149,8 +106,11 @@ async function save_contents() {
     }
     epub.contents_tree.length = 0
     epub.contents_tree.push(...toRaw(dirty_contents.value))
-    epub.save_contents()
-    contents_setting.value = false
+    try {
+        await epub.save_contents()
+        contents_setting.value = false
+    }
+    catch (reason) { notif_warning(`目錄儲存失敗：${String(reason)}`) }
 }
 
 const input_value = reactive({
@@ -168,6 +128,7 @@ function init_edit() {
 
 function edit_node(node?: ContentsNode) {
     if (node) {
+        select_only(node)
         selected_index.value = epub.nodes[TREE.HTML].children!.findIndex(n => n.id === node.id)
         input_value.name = node.title
         input_value.value = node.id
@@ -251,7 +212,7 @@ function save_node() {
 
 function insert_before(node?: ContentsNode) {
     if (node) {
-        selected_dirty_node = node
+        select_only(node)
     }
     input_value.name = ''
     input_value.value = ''
@@ -261,7 +222,7 @@ function insert_before(node?: ContentsNode) {
 
 function insert_after(node?: ContentsNode) {
     if (node) {
-        selected_dirty_node = node
+        select_only(node)
     }
     input_value.name = ''
     input_value.value = ''
@@ -272,6 +233,7 @@ function insert_after(node?: ContentsNode) {
 async function gen_contents() {
     const headers = await epub.get_contents_header()
     dirty_contents.value = headers.nodes
+    clear_selection()
     replacement = headers.replacement
 }
 </script>
@@ -302,6 +264,11 @@ async function gen_contents() {
           icon="close"
         />
       </q-bar>
+      <div class="contents-selection-info">
+        已選取 {{ selected_nodes.length }} 項 · 可用核取方塊、Ctrl 或 Shift 複選
+        <q-btn flat dense label="全選" @click="select_all" />
+        <q-btn flat dense label="取消選取" @click="clear_selection" />
+      </div>
       <q-scroll-area
         visible
         h="50vh"
@@ -309,7 +276,8 @@ async function gen_contents() {
         <ContentsTree
           :contents="dirty_contents"
           :edit="true"
-          @open="select_contents"
+          @select="select_contents"
+          @toggle="toggle_contents"
           @edit="edit_node"
           @remove="contents_remove"
           @up="contents_up"
@@ -321,66 +289,25 @@ async function gen_contents() {
           @contextmenu="select_contents"
         />
       </q-scroll-area>
-      <div
-        pst="rel"
-        h="120"
-        p="10"
-      >
-        <q-btn
-          class="i-ic:outline-arrow-circle-up"
-          pst="abs l-50 t-10"
-          @click="contents_move('up')"
-        />
-        <q-btn
-          class="i-ic:outline-arrow-circle-down"
-          pst="abs l-50 t-70"
-          @click="contents_move('down')"
-        />
-        <q-btn
-          class="i-ic:outline-arrow-circle-left"
-          pst="abs l-20 t-40"
-          @click="contents_move('left')"
-        />
-        <q-btn
-          class="i-ic:outline-arrow-circle-right"
-          pst="abs l-80 t-40"
-          @click="contents_move('right')"
-        />
-        <q-btn
-          pst="abs l-150 b-10"
-          label="刪除選取項目"
-          @click="contents_remove(selected_dirty_node!)"
-        />
-        <q-btn
-          pst="abs l-150 t-20"
-          label="編輯選取項目"
-          @click="edit_node(selected_dirty_node!)"
-        />
-        <q-btn
-          pst="abs l-250 t-20"
-          label="上方新增"
-          @click="insert_before()"
-        />
-        <q-btn
-          pst="abs l-250 b-10"
-          label="下方新增"
-          @click="insert_after()"
-        />
-        <q-btn
-          pst="abs r-10 t-20"
-          label="產生目錄"
-          @click="gen_contents"
-        />
-        <q-btn
-          pst="abs r-80 b-10"
-          label="確定"
-          @click="save_contents"
-        />
-        <q-btn
-          pst="abs r-10 b-10"
-          label="取消"
-          @click="contents_setting = false"
-        />
+      <div class="contents-actions">
+        <div class="contents-action-group">
+          <q-btn label="上移" icon="arrow_upward" :disable="!selected_nodes.length" @click="contents_move('up')" />
+          <q-btn label="下移" icon="arrow_downward" :disable="!selected_nodes.length" @click="contents_move('down')" />
+          <q-btn label="進一層" icon="format_indent_increase" :disable="!selected_nodes.length" @click="contents_move('right')" />
+          <q-btn label="退一層" icon="format_indent_decrease" :disable="!selected_nodes.length" @click="contents_move('left')" />
+        </div>
+        <div class="contents-action-group">
+          <q-btn label="編輯選取項目" :disable="selected_nodes.length !== 1" @click="edit_node(selected_dirty_node!)" />
+          <q-btn label="刪除選取項目" :disable="!selected_nodes.length" @click="contents_remove()" />
+          <q-btn label="上方新增" :disable="selected_nodes.length > 1" @click="insert_before()" />
+          <q-btn label="下方新增" :disable="selected_nodes.length > 1" @click="insert_after()" />
+        </div>
+        <div class="contents-action-group contents-confirm">
+          <q-btn label="產生目錄" @click="gen_contents" />
+          <q-space />
+          <q-btn label="確定" @click="save_contents" />
+          <q-btn label="取消" @click="contents_setting = false" />
+        </div>
       </div>
     </div>
   </q-dialog>
@@ -477,3 +404,10 @@ async function gen_contents() {
     </div>
   </q-dialog>
 </template>
+
+<style scoped>
+.contents-selection-info { padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.contents-actions { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.contents-action-group { display: flex; flex-wrap: wrap; gap: 10px; }
+.contents-confirm { margin-top: 4px; }
+</style>
