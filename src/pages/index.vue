@@ -11,6 +11,7 @@ import { changed } from '@/invoke'
 import { useActivity } from '@/composables/useActivity'
 import { usePreview } from '@/stores/preview'
 import ProblemsPanel from '@/components/ProblemsPanel.vue'
+import AutoArchive from '@/components/AutoArchive.vue'
 
 const preview = usePreview()
 const theme = useTheme()
@@ -176,6 +177,7 @@ app_window.onCloseRequested(async event => {
     </div>
     <!-- 设置封面 -->
     <CoverSet />
+    <AutoArchive />
     <!-- 设置目录 -->
     <ContentsSet />
   </q-page>

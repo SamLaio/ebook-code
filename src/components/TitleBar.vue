@@ -21,8 +21,10 @@ import { dirname, extname, filename } from '@/utils/path'
 import { useRecent } from '@/stores/recent'
 import { pending_writes } from '@/editor/pending-writes'
 import { useProblems } from '@/stores/problems'
+import { useArchive } from '@/stores/archive'
 
 const problems = useProblems()
+const archive = useArchive()
 
 const appWindow = new Window('main')
 const is_maximized = ref(false)
@@ -647,6 +649,12 @@ defineExpose({
             <q-item-section side>
               F7
             </q-item-section>
+          </q-item>
+          <q-item v-close-popup :disable="!epub.editable || archive.busy" clickable @click="archive.preview">
+            <q-item-section>自動歸檔資源…</q-item-section>
+          </q-item>
+          <q-item v-close-popup :disable="!archive.backup || archive.busy" clickable @click="archive.visible = true">
+            <q-item-section>整理前備份與還原…</q-item-section>
           </q-item>
           <q-item
             v-close-popup="epub.editable"

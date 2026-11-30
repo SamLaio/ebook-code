@@ -1,17 +1,64 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
 import { checkBook } from '../src/utils/book-check'
 
 function book() {
     return {
         'mimetype': 'application/epub+zip',
         'META-INF/container.xml': '<container><rootfiles><rootfile full-path="OPS/book.opf"/></rootfiles></container>',
-        'OPS/book.opf': '<package version="3.0" unique-identifier="uid"><metadata><dc:title>書</dc:title><dc:language>zh-TW</dc:language><dc:identifier id="uid">urn:test</dc:identifier></metadata><manifest><item id="c" href="text/a.xhtml" media-type="application/xhtml+xml"/><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/></manifest><spine><itemref idref="c"/></spine></package>',
+        'OPS/book.opf': '<package version="3.0" unique-identifier="uid"><metadata><dc:title>書</dc:title><dc:language>zh-TW</dc:language><dc:identifier id="uid">urn:test</dc:identifier><meta property="dcterms:modified">2026-11-30T00:00:00Z</meta></metadata><manifest><item id="c" href="text/a.xhtml" media-type="application/xhtml+xml"/><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/></manifest><spine><itemref idref="c"/></spine></package>',
         'OPS/text/a.xhtml': '<html><body><h1 id="a">章</h1><a href="../nav.xhtml#toc">目錄</a></body></html>',
         'OPS/nav.xhtml': '<html><body><nav epub:type="toc" id="toc"><ol><li><a href="text/a.xhtml#a">章</a></li></ol></nav></body></html>',
     } as Record<string, string | null>
 }
 
 describe('EPUB book checks', () => {
+    it('uses EPUB2 native content media types rather than applying EPUB3 rules to DTBook', () => {
+        const files = book()
+        files['OPS/book.opf'] = files['OPS/book.opf']!.replace('version="3.0"', 'version="2.0"').replace('media-type="application/xhtml+xml"', 'media-type="application/x-dtbook+xml"')
+        expect(checkBook(files).filter(p => p.code === 'spine-media')).toEqual([])
+    })
+    it('accepts a foreign spine document with an XHTML fallback and rejects a missing fallback', () => {
+        const files = book()
+        files['OPS/picture.png'] = null
+        files['OPS/book.opf'] = files['OPS/book.opf']!.replace('</manifest>', '<item id="foreign" href="picture.png" media-type="image/png" fallback="c"/></manifest>').replace('idref="c"', 'idref="foreign"')
+        expect(checkBook(files).filter(p => p.code === 'spine-media')).toEqual([])
+        files['OPS/book.opf'] = files['OPS/book.opf']!.replace(' fallback="c"', '')
+        expect(checkBook(files)).toContainEqual(expect.objectContaining({ code: 'spine-media', severity: 'error' }))
+    })
+    it('rejects duplicate spine references and all-nonlinear reading order', () => {
+        const files = book()
+        files['OPS/book.opf'] = files['OPS/book.opf']!.replace('<itemref idref="c"/>', '<itemref idref="c" linear="no"/><itemref idref="c" linear="no"/>')
+        const codes = checkBook(files).map(p => p.code)
+        expect(codes).toContain('spine-duplicate')
+        expect(codes).toContain('spine-linear')
+    })
+    it('requires exactly one UTC modified date for EPUB3, without applying that rule to EPUB2', () => {
+        const files = book()
+        files['OPS/book.opf'] = files['OPS/book.opf']!.replace('<meta property="dcterms:modified">2026-11-30T00:00:00Z</meta>', '')
+        expect(checkBook(files).some(p => p.code === 'metadata-modified')).toBe(true)
+        files['OPS/book.opf'] = files['OPS/book.opf']!.replace('version="3.0"', 'version="2.0"')
+        expect(checkBook(files).some(p => p.code === 'metadata-modified')).toBe(false)
+    })
+    it('does not tie Dublin Core metadata to the literal dc prefix', () => {
+        const files = book()
+        files['OPS/book.opf'] = files['OPS/book.opf']!.replaceAll('dc:', 'dublin:')
+        expect(checkBook(files).filter(p => p.code.startsWith('metadata-'))).toEqual([])
+    })
+    it('treats duplicate manifest resource URLs as errors', () => {
+        const files = book()
+        files['OPS/book.opf'] = files['OPS/book.opf']!.replace('</manifest>', '<item id="duplicate" href="./text/a.xhtml" media-type="application/xhtml+xml"/></manifest>')
+        expect(checkBook(files)).toContainEqual(expect.objectContaining({ code: 'manifest-href', severity: 'error' }))
+    })
+    it('finds no broken links in the actual new EPUB3 navigation template', () => {
+        const template = readFileSync(new URL('../src-tauri/src/open/epub3_template.rs', import.meta.url), 'utf8')
+        const nav = template.match(/pub const NAV: &str = r##"([\S\s]*?)"##;/)![1]
+        const files = book()
+        files['OPS/nav.xhtml'] = nav
+        files['OPS/Text/Section0001.xhtml'] = '<html><body/></html>'
+        files['OPS/Styles/nav.css'] = ''
+        expect(checkBook(files).filter(p => p.path === 'OPS/nav.xhtml' && p.code === 'link-missing')).toEqual([])
+    })
     it('accepts a consistent book without mutating its contents', () => {
         const files = book()
         const original = JSON.stringify(files)

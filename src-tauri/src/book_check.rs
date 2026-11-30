@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-fn book_directory(dir: &str) -> Result<PathBuf, String> {
+pub(crate) fn book_directory(dir: &str) -> Result<PathBuf, String> {
     if dir.is_empty() || dir == "." || dir == ".." || dir.contains(['/', '\\', ':']) {
         return Err("無效的書籍快取目錄".into());
     }
@@ -15,7 +15,7 @@ fn book_directory(dir: &str) -> Result<PathBuf, String> {
     Ok(resolved)
 }
 
-fn snapshot(root: &Path) -> Result<BTreeMap<String, Option<String>>, String> {
+pub(crate) fn snapshot(root: &Path) -> Result<BTreeMap<String, Option<String>>, String> {
     let mut files = BTreeMap::new();
     for entry in walkdir::WalkDir::new(root).follow_links(false) {
         let entry = entry.map_err(|e| e.to_string())?;
@@ -37,7 +37,10 @@ fn snapshot(root: &Path) -> Result<BTreeMap<String, Option<String>>, String> {
             .unwrap_or("")
             .to_lowercase();
         let text = if relative == "mimetype"
-            || ["opf", "ncx", "xml", "xhtml", "html", "htm", "svg", "css"].contains(&ext.as_str())
+            || [
+                "opf", "ncx", "xml", "xhtml", "html", "htm", "svg", "css", "smil",
+            ]
+            .contains(&ext.as_str())
         {
             Some(std::fs::read_to_string(path).map_err(|e| format!("無法讀取 {relative}：{e}"))?)
         } else {

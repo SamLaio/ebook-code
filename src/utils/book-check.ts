@@ -92,7 +92,7 @@ export function checkBook(files: BookFiles): BookProblem[] {
             add(opfPath, 'package-root', 'OPF 必須包含一個 package 元素。')
         }
         for (const [name, label] of [['title', '書名'], ['language', '語言'], ['identifier', '識別碼']]) {
-            if (!opf(`metadata > dc\\:${name}, metadata > ${name}`).text()
+            if (!opf('metadata > *').filter((_, el) => el.tagName.split(':').pop() === name).text()
                 .trim()) {
                 add(opfPath, `metadata-${name}`, `缺少必要的中繼資料：${label}。`)
             }
@@ -102,7 +102,7 @@ export function checkBook(files: BookFiles): BookProblem[] {
             .some(el => opf(el).attr('id') === uid && el.tagName.split(':').pop() === 'identifier')) {
             add(opfPath, 'package-identifier', 'package 的 unique-identifier 未指向中繼資料中的識別碼。')
         }
-        const manifest = new Map<string, { path: string, media: string }>()
+        const manifest = new Map<string, { path: string, media: string, fallback: string }>()
         const hrefs = new Set<string>()
         const listedPaths = new Set<string>([opfPath])
         const navs: string[] = []
@@ -125,11 +125,12 @@ export function checkBook(files: BookFiles): BookProblem[] {
             if (!href || resolved && !has(resolved.path)) {
                 add(opfPath, 'resource-missing', `找不到資源：${href || '（空白路徑）'}`, index)
             }
-            if (hrefs.has(href)) {
-                add(opfPath, 'manifest-href', `資源路徑重複：${href}`, index, 'warning')
+            const resourceURL = resolved?.path || href
+            if (hrefs.has(resourceURL)) {
+                add(opfPath, 'manifest-href', `資源路徑重複：${href}`, index)
             }
-            hrefs.add(href)
-            manifest.set(id, { path: resolved?.path ?? '', media })
+            hrefs.add(resourceURL)
+            manifest.set(id, { path: resolved?.path ?? '', media, fallback: item.attr('fallback') ?? '' })
             if ((item.attr('properties') ?? '').split(/\s+/).includes('nav')) {
                 navs.push(resolved?.path ?? '')
                 if (media !== 'application/xhtml+xml') {
@@ -146,17 +147,41 @@ export function checkBook(files: BookFiles): BookProblem[] {
         if (!spine.length) {
             add(opfPath, 'spine-empty', '閱讀順序 spine 沒有任何章節。')
         }
+        const spineIds = new Set<string>()
+        const contentMedia = packageEl.attr('version')?.startsWith('3')
+            ? ['application/xhtml+xml', 'image/svg+xml']
+            : ['application/xhtml+xml', 'application/x-dtbook+xml', 'text/x-oeb1-document']
+        if (spine.length && !spine.toArray().some(el => opf(el).attr('linear') !== 'no')) {
+            add(opfPath, 'spine-linear', '閱讀順序必須至少包含一個 linear="yes" 或未指定 linear 的項目。')
+        }
         spine.each((_, el) => {
             const id = opf(el).attr('idref') ?? ''
+            if (spineIds.has(id)) add(opfPath, 'spine-duplicate', `閱讀順序重複引用資源：${id}`, el.startIndex ?? 0)
+            spineIds.add(id)
             const item = manifest.get(id)
             if (!item) {
                 add(opfPath, 'spine-idref', `閱讀順序引用不存在的資源 ID：${id}`, el.startIndex ?? 0)
             }
-            else if (!['application/xhtml+xml', 'image/svg+xml'].includes(item.media)) {
-                add(opfPath, 'spine-media', `閱讀順序包含非章節資源：${id}`, el.startIndex ?? 0, 'warning')
+            else if (!contentMedia.includes(item.media)) {
+                const visited = new Set<string>([id])
+                let fallback = item.fallback
+                let supported = false
+                while (fallback && !visited.has(fallback)) {
+                    visited.add(fallback)
+                    const next = manifest.get(fallback)
+                    if (!next) break
+                    if (contentMedia.includes(next.media)) supported = true
+                    fallback = next.fallback
+                }
+                if (!supported) add(opfPath, 'spine-media', `閱讀順序項目缺少此 EPUB 版本支援的內容或後備資源：${id}`, el.startIndex ?? 0)
             }
         })
         if (packageEl.attr('version')?.startsWith('3')) {
+            const modified = opf('metadata > meta[property="dcterms:modified"]')
+            const timestamp = modified.text().trim()
+            if (modified.length !== 1 || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(timestamp) || !Number.isFinite(Date.parse(timestamp)) || new Date(timestamp).toISOString().replace('.000', '') !== timestamp) {
+                add(opfPath, 'metadata-modified', 'EPUB 3 必須有一個有效的 dcterms:modified UTC 修改時間（YYYY-MM-DDThh:mm:ssZ）。')
+            }
             if (navs.length !== 1) {
                 add(opfPath, 'nav-missing', 'EPUB 3 必須指定一個具有 nav 屬性的導覽文件。')
             }

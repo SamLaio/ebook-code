@@ -7,6 +7,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AutoArchive: typeof import('./components/AutoArchive.vue')['default']
     CodeEditor: typeof import('./components/CodeEditor.vue')['default']
     ContentsSet: typeof import('./components/ContentsSet.vue')['default']
     ContentsTree: typeof import('./components/ContentsTree.vue')['default']

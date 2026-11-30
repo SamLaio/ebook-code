@@ -8,6 +8,7 @@ use tokio::sync::mpsc::{channel, Receiver, Sender};
 use warp::Filter;
 
 mod async_proc;
+mod archive;
 mod book_check;
 mod clean;
 mod command;
@@ -172,6 +173,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_port,
             book_check::book_snapshot,
+            archive::archive_resources,
             command::open_epub_on_setup,
             command::open_epub,
             command::create,

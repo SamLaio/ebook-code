@@ -1,0 +1,33 @@
+# EPUB 檢查與歸檔的公開規格依據
+
+判定依據是 [W3C EPUB 3.3 Recommendation](https://www.w3.org/TR/epub-33/) 與 [IDPF OPF 2.0.1 Recommended Specification](https://idpf.org/epub/20/spec/OPF_2.0.1_draft.htm)。Calibre 只作為問題清單與點選定位的操作參考。
+
+## 內建檢查的範圍
+
+| 規則 | 公開規格章節 | 本工具的處理 |
+| --- | --- | --- |
+| XML 格式與 ID | EPUB 3.3 §3.9、XML 1.0 | 原生 XML parser 檢查格式；檢查文件內重複 ID |
+| 容器與 mimetype | EPUB 3.3 §4.2、§4.3.3 | container 的 OPF 路徑與 mimetype 內容；儲存時固定第一個 ZIP 項目且不壓縮 |
+| 必要中繼資料 | EPUB 3.3 §5.4、§5.5.3、§5.5.5；OPF 2.0.1 §2.1、§2.2 | 識別碼、書名、語言及 unique-identifier；EPUB 3 必須有一個有效 UTC dcterms:modified |
+| manifest | EPUB 3.3 §5.6；OPF 2.0.1 §2.3 | ID、資源存在性、media-type 與重複的已解析資源路徑 |
+| 閱讀順序 | EPUB 3.3 §5.7、§3.5.1；OPF 2.0.1 §2.4 | 資源 ID 必須存在、不得重複、至少一個 linear 項目；外來格式須有內容後備資源 |
+| 導覽 | EPUB 3.3 §7；OPF 2.0.1 §2.4.1 | EPUB 3 的 nav 與 toc；EPUB 2 的 spine toc 與 NCX |
+| 連結與錨點 | EPUB 3.3 §4.2.5、§5.2、§7 | 解析相對路徑與百分比編碼後檢查本機資源及 ID，保留外部網址 |
+
+未列入 manifest 的檔案暫列建議警告：僅靠檔名不足以判定是否為規格要求列入的 publication resource，不會自動刪除。
+
+這是部分規則的編輯中檢查，不是完整的 EPUB 規格認證。尚未涵蓋完整 XML schema、所有命名空間與詞彙限制、CSS／HTML 內容模型、無障礙、所有後備鏈及跨資源屬性限制、特殊 base／srcset 的完整 URL 語意及既有 ZIP 封裝的逐欄位驗證。完整符合性檢查請使用 [W3C EPUBCheck](https://www.w3.org/publishing/epubcheck/)。
+
+## 自動歸檔的規則
+
+EPUB 3.3 §4.2.2 允許一般書籍資源位於容器根目錄下的任意適當位置，沒有要求使用 Text、Styles、Images 等資料夾名稱。這些名稱是本工具的整理慣例，不是規格錯誤的判定條件。
+
+- 優先依 manifest 的 media-type 分類，未列入資源清單者以已知副檔名分類；未知資源維持原位。
+- 保留 OPF、nav、NCX、mimetype 與 META-INF 的位置，維持 container 指向有效；不變更 manifest ID、spine IDREF、正文與錨點。
+- 依新舊來源檔案位置重寫 URL，保留 query、fragment、外部 URL 與 data URL。
+- 重寫 OPF／NCX／XHTML／SVG／CSS／SMIL 的已支援引用，以及 META-INF/encryption.xml 中以容器根目錄為基準的 CipherReference URI。字型位元組與出版品識別碼不變。
+- 檔名衝突時使用流水號，不覆蓋同名或僅大小寫不同的資源。這是 Windows 的保護措施；OCF 路徑本身區分大小寫。
+- XML 格式錯誤、失效本機連結、數位簽章、腳本、base、srcset、跳脫 CSS URL 或無法讀取的文字資源，會阻止套用；不猜測其引用含義。
+- 先預演，再寫入全新工作副本；成功建立整理前 EPUB 備份後才切換編輯狀態。原 EPUB 檔案只有在使用者儲存時才更新。
+
+備份位於 EXE 旁的 `EbookCodeData/backups`，可在同一本書的「書籍 → 整理前備份與還原」還原，或日後直接開啟備份 EPUB。還原會取代目前工作副本的內容。
