@@ -153,12 +153,16 @@ const useEPUB = defineStore('epub', {
                 this.save_path = path
                 await this.parse(payload)
                 recent.add(path)
+                return true
             }
             catch(_) {
                 message(`無法開啟${basename(path)}！`, { title: '開啟失敗' })
                 recent.remove(path)
+                return false
             }
-            this.is_working = false
+            finally {
+                this.is_working = false
+            }
         },
         async parse(payload: EpubContent) {
             

@@ -22,6 +22,7 @@ import { useRecent } from '@/stores/recent'
 import { pending_writes } from '@/editor/pending-writes'
 import { useProblems } from '@/stores/problems'
 import { useArchive } from '@/stores/archive'
+import { createEpubDropHandler, createEpubOpener } from '@/utils/open-epub'
 
 const problems = useProblems()
 const archive = useArchive()
@@ -50,6 +51,34 @@ const activity_nodes = useActivity()
 const router = useRouter()
 const preview = usePreview()
 const recent = useRecent()
+const drop_hover = ref(false)
+const open_path = createEpubOpener({
+    isDirty: () => changed.dirty || epub.editable && !epub.save_path,
+    isBusy: () => epub.is_working || epub.is_saving || archive.busy,
+    confirm: () => ask('目前書籍尚未儲存，是否放棄目前內容並開啟另一個 EPUB？', { title: '尚未儲存', okLabel: '放棄目前內容並開啟', cancelLabel: '取消' }),
+    open: path => epub.open_epub(path),
+    opened: () => { changed.dirty = false; router.replace({ path: '/' }) },
+    busy: () => notif_negative('目前檔案尚未處理完畢，請稍後再試。'),
+})
+
+let unlisten_drop: (()=> void) | undefined
+let disposed = false
+const handle_drop = createEpubDropHandler({
+    hover: value => { drop_hover.value = value },
+    open: open_path,
+    multiple: () => notif_negative('請一次拖入一個 EPUB 檔案。'),
+})
+onMounted(async() => {
+    try {
+        const unlisten = await appWindow.onDragDropEvent(event => {
+            handle_drop(event.payload).catch(() => notif_negative('開啟 EPUB 失敗，請重試。'))
+        })
+        if (disposed) unlisten()
+        else unlisten_drop = unlisten
+    }
+    catch (_) { notif_negative('無法啟用拖曳開檔，仍可使用檔案選單開啟。') }
+})
+onBeforeUnmount(() => { disposed = true; unlisten_drop?.() })
 
 // 文件
 async function open_epub_file() {
@@ -59,20 +88,6 @@ async function open_epub_file() {
         return
     }
 
-    if (changed.dirty) {
-        const conf = await ask('目前檔案尚未儲存，是否繼續？', {
-            title: '確認',
-            okLabel: '是',
-            cancelLabel: '否',
-        })
-        if (conf) {
-            changed.dirty = false
-        }
-        else {
-            return
-        }
-    }
-    
     const file = await open({
         filters: [
             {
@@ -83,8 +98,7 @@ async function open_epub_file() {
     })
     const path = file?.path
     if (path) {
-        epub.open_epub(path)
-        router.replace({ path: '/' })
+        await open_path(path)
     }
 }
 
@@ -426,6 +440,7 @@ defineExpose({
 </script>
 
 <template>
+  <div v-if="drop_hover" class="epub-drop-overlay" role="status">放開以開啟 EPUB</div>
   <div
     data-tauri-drag-region
     class="titlebar"
@@ -812,6 +827,10 @@ defineExpose({
     </q-dialog>
   </div>
 </template>
+
+<style scoped>
+.epub-drop-overlay { position: fixed; inset: 40px 8px 35px; z-index: 2500; pointer-events: none; border: 3px dashed var(--vscode-focusBorder, #80bfff); background: #202432df; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+</style>
 
 <style scoped>
 .titlebar {
