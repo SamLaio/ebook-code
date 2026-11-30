@@ -21,4 +21,10 @@ jobs:
           workspaces: src-tauri
       - run: pnpm install --frozen-lockfile
       - run: pnpm test --run
+      - name: 準備內嵌 EPUBCheck 與 Java
+        shell: pwsh
+        run: ./scripts/prepare-epubcheck.ps1
+      - name: 準備內嵌 EPUB 轉換工具
+        shell: pwsh
+        run: ./scripts/prepare-converter.ps1
       - run: cargo test --locked --lib --manifest-path src-tauri/Cargo.toml
