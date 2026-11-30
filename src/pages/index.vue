@@ -89,6 +89,7 @@ function scroll_ytx(e: WheelEvent) {
             >
               <template #before>
                 <TitleBanner
+                  style="height: 32px; min-height: 32px;"
                   :dark="theme.dark"
                   dense
                 >
@@ -97,7 +98,7 @@ function scroll_ytx(e: WheelEvent) {
                   >
                     <q-scroll-area
                       visible
-                      style="height: 50px;"
+                      style="height: 32px;"
                       class="tag-scroll"
                       flex="1"
                       @mousewheel.prevent="scroll_ytx"

@@ -97,7 +97,7 @@ onMounted(async() => {
 <template>
   <div
     ref="editor"
-    style="width: 100%; height: calc(100% - 60px);"
+    style="width: 100%; height: calc(100% - 42px);"
     pst="abs inset-0"
   />
 </template>

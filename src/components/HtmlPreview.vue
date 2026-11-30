@@ -31,19 +31,20 @@ function close_preview() {
 <template>
   <TitleBanner
     :dark="theme.dark"
+    style="height: 32px; min-height: 32px;"
     dense
   >
     <div
       m="x-5"
       flex="~ justify-between items-center"
     >
-      <div text="20 bold">
+      <div class="preview-title">
         預覽
       </div>
       <div
         class="i-ic:baseline-close"
-        h="36"
-        w="36"
+        h="20"
+        w="20"
         pointer
         title="關閉預覽"
         op="60 hover:100"
@@ -54,7 +55,11 @@ function close_preview() {
   <iframe
     ref="$iframe"
     sandbox="allow-same-origin"
-    style="height: calc(100% - 55px); width: 100%; background-color: #fff;"
+    style="height: calc(100% - 32px); width: 100%; background-color: #fff;"
     :src="url"
   />
 </template>
+
+<style scoped>
+.preview-title { font-size: 14px; font-weight: 500; }
+</style>

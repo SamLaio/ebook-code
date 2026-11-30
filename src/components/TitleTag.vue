@@ -35,7 +35,7 @@ function close(e: MouseEvent, node: FileNode) {
     hover="[&>.close-btn]:visible!"
     pointer
     h="100%"
-    p="y-15 x-5"
+    p="y-6 x-5"
     whitespace-nowrap
     @mousedown="open($event)"
   >
