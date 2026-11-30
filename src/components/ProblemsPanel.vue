@@ -98,8 +98,8 @@ const results = computed(() => problems.problems.filter(p => (filter.value === '
 <style scoped>
 .problems-panel { height: 250px; min-height: 130px; max-height: 65vh; resize: vertical; overflow: hidden; display: flex; flex-direction: column; border-top: 1px solid var(--vscode-panel-border, #777); background: var(--eb-bg); color: var(--eb-fg); }
 .problems-toolbar { display: flex; align-items: center; gap: 12px; padding: 5px 12px; flex-wrap: wrap; }
-.problems-toolbar select, .problems-search { color: inherit; background: var(--eb-bg); border: 1px solid #888; padding: 3px 6px; }
-.problems-search { width: 210px; }
+.problems-toolbar select, .problems-search { box-sizing: border-box; height: 28px; min-height: 0; font: inherit; line-height: 20px; color: inherit; background: var(--eb-bg); border: 1px solid #888; padding: 3px 6px; }
+.problems-search { width: 210px; max-width: 100%; padding-block: 3px !important; background-clip: padding-box !important; }
 .problems-results { overflow: auto; flex: 1; min-height: 0; padding: 0 10px 6px; }
 .problem-row { display: flex; align-items: baseline; gap: 12px; width: 100%; text-align: left; border: 0; background: transparent; color: inherit; cursor: pointer; padding: 5px; }
 .problem-row:hover { background: var(--vscode-list-hoverBackground, #8883); }
