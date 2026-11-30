@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useEPUB } from '@/stores/epub'
+import { useProblems } from '@/stores/problems'
 
 const emit = defineEmits<{
     (e: 'open'): void,
@@ -16,6 +17,7 @@ const emit = defineEmits<{
 }>()
 
 const epub = useEPUB()
+const problems = useProblems()
 const router = useRouter()
 </script>
 
@@ -112,6 +114,17 @@ const router = useRouter()
         m="x-10"
         vertical
         class="sprt"
+      />
+      <MenuIcon
+        name="check-book"
+        tip="檢查書籍格式（EPUBCheck，F7）"
+        :disable="!epub.editable || problems.running || epub.is_working || epub.is_saving"
+        role="button"
+        aria-label="檢查書籍格式"
+        :tabindex="epub.editable && !problems.running && !epub.is_working && !epub.is_saving ? 0 : -1"
+        @click="problems.checkFull()"
+        @keydown.enter.prevent="problems.checkFull()"
+        @keydown.space.prevent="problems.checkFull()"
       />
       <MenuIcon
         name="search"
