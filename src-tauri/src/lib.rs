@@ -7,14 +7,16 @@ use tauri::Manager;
 use tokio::sync::mpsc::{channel, Receiver, Sender};
 use warp::Filter;
 
-mod async_proc;
 mod archive;
+mod async_proc;
 mod book_check;
-mod epubcheck;
 mod clean;
 mod command;
 mod contents;
+mod converter;
 mod copy;
+mod epubcheck;
+mod font_subset;
 mod open;
 mod read;
 mod remove;
@@ -176,6 +178,10 @@ pub fn run() {
             book_check::book_snapshot,
             epubcheck::epubcheck_book,
             archive::archive_resources,
+            font_subset::subset_fonts,
+            converter::preview_conversion,
+            converter::apply_conversion,
+            converter::discard_conversion,
             command::open_epub_on_setup,
             command::open_epub,
             command::create,

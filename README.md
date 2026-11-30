@@ -7,6 +7,14 @@ EPUB文档编辑器，目前正在开发中。
 
 ## 開啟 EPUB
 
+工具列另提供「EPUB 2 轉 EPUB 3」與「字型子集化」。兩者先預覽、備份，再套用至未儲存工作副本；套用後執行 EPUBCheck，原檔需另按儲存才會更新。
+
+轉換直接呼叫內嵌的 epub223 1.12 完整核心（包含其 XHTML、OPF、導覽與修復流程），不另外維護精簡版規則。核心原始碼與授權保留於 `third_party/epub223`；Python 與套件會封裝進單一 EXE，執行時不需另裝環境。介面預覽核心實際輸出的新增、修改、移除與二進位變更；套用前請檢視差異。未啟用簡轉正或 Kindle 模式。EPUBCheck 作為轉換後驗證，並非轉換的前置條件。
+
+字型子集化使用內嵌 HarfBuzz，支援一般 TTF／OTF，依全部文字資源（含 CSS、SVG、屬性及大小寫變體）收集字元，驗證輸出仍含原字型中對應的必要字形，僅套用縮小成功的字型。WOFF、加密／混淆宣告與不支援的特殊排版表保留並說明原因。字型內嵌旗標可由使用者明確勾選忽略；不要求提供授權文件。新增正文後可能需重新匯入完整字型，動態指令碼所產生的任意新文字不在靜態子集範圍內。
+
+字型元件來源：[mkwebfont_hb-subset](https://crates.io/crates/mkwebfont_hb-subset)（MIT）、[HarfBuzz](https://github.com/harfbuzz/harfbuzz)（MIT 類授權）、[ttf-parser](https://github.com/harfbuzz/ttf-parser)（MIT 選項）。完整聲明內嵌於字型子集化對話框。程式圖示改為自行繪製的白底灰色書頁與程式碼圖案，可用 `python scripts/create-app-icon.py`（Pillow）重建。
+
 可將一個 EPUB 拖入程式視窗：目前沒有未儲存修改時直接開啟；有修改時先提示，取消會保留原書。
 開啟失敗也會保留原書的未儲存標記。一次拖入多個 EPUB 會提示改為一次一個，其他類型檔案不會取代目前書籍。
 

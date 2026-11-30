@@ -14,6 +14,7 @@ declare module 'vue' {
     CoverSet: typeof import('./components/CoverSet.vue')['default']
     FileItem: typeof import('./components/FileItem.vue')['default']
     FileTree: typeof import('./components/FileTree.vue')['default']
+    FontSubset: typeof import('./components/FontSubset.vue')['default']
     HtmlPreview: typeof import('./components/HtmlPreview.vue')['default']
     ImageViewer: typeof import('./components/ImageViewer.vue')['default']
     InputSearch: typeof import('./components/InputSearch.vue')['default']

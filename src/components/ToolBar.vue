@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useEPUB } from '@/stores/epub'
 import { useProblems } from '@/stores/problems'
+import { useArchive } from '@/stores/archive'
 
 const emit = defineEmits<{
     (e: 'open'): void,
@@ -18,6 +19,8 @@ const emit = defineEmits<{
 
 const epub = useEPUB()
 const problems = useProblems()
+const archive = useArchive()
+const subsetVisible = ref(false)
 const router = useRouter()
 </script>
 
@@ -127,6 +130,22 @@ const router = useRouter()
         @keydown.space.prevent="problems.checkFull()"
       />
       <MenuIcon
+        name="convert-epub"
+        tip="EPUB 2 轉 EPUB 3"
+        :disable="!epub.editable || !epub.version.startsWith('2') || epub.is_working || epub.is_saving || archive.busy"
+        role="button"
+        aria-label="EPUB 2 轉 EPUB 3"
+        @click="archive.previewConversion()"
+      />
+      <MenuIcon
+        name="font-subset"
+        tip="字型子集化"
+        :disable="!epub.editable || epub.is_working || epub.is_saving"
+        role="button"
+        aria-label="字型子集化"
+        @click="subsetVisible = true"
+      />
+      <MenuIcon
         name="search"
         tip="全書搜尋"
         :disable="!epub.editable"
@@ -139,6 +158,7 @@ const router = useRouter()
         @click="epub.editable && emit('preview')"
       />
     </div>
+    <FontSubset v-model="subsetVisible" />
   </div>
 </template>
 

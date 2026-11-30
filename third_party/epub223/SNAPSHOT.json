@@ -1,0 +1,21 @@
+{
+  "version": "1.12",
+  "source": "D:/project/epub223 working-tree snapshot",
+  "sourceCommit": "8adaa6a7bde5d6c13cabd002b649aa80cb2f1691",
+  "sha256": {
+    "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "README.md": "cf34aee59bce6ff749248087a5b982da5f138747f51bbab871f719931deb8aee",
+    "epub3itizer/chinese.py": "83b26a12abe9d4b5d827a7fa59882571cc7b1f969403a5d6693b566bfaf61f4f",
+    "epub3itizer/cli.py": "97d10b1af4a42d994ff79c86cf546e2b2d618ae582f135572ec2e801ff254c47",
+    "epub3itizer/compat.py": "3e1ef9db0fe248acc5276cf2f53aa40186dd5254588d04da5f333ef08e4eecfb",
+    "epub3itizer/conversion.py": "6571c8f4a748657c58a0cfe8771cf52a8129a6803bf0127b054fc1f1573e666a",
+    "epub3itizer/custom_replacements.tsv": "49b23d35b4868ad4abdcb32f38332b9e2b803c9de91f711453721e20e87d41b8",
+    "epub3itizer/kindle.py": "a5cc3a564ef7154d99149b95b92e6f5569373a6020df2bae69ca7b3d87f12559",
+    "epub3itizer/repair.py": "866264a1c1fd0372d89491ebbcb3b0db4d8d4d883e607d571ca42f143e7a7774",
+    "epub3itizer/verified_toc.py": "533877776fa40c3df426fe374982c21f170a9e4cb2703f43848ef996d3373c26",
+    "epub3itizer/__init__.py": "42bd087d45630a55d9f96aa1892ec56b8879cfffcc5ab477ecabae8d9a62b36a",
+    "epub3itizer/__main__.py": "b2557ccf866c981fd65bc19b07e7280cc6963a4ee9558bbc1a08fa3cbe5e6158",
+    "src/html_namedentities.py": "379ef777770990b0db01d80253b95023906a3675dd1e521c865a3e8ece9c1d3a",
+    "src/opf_converter.py": "eb9f65125739da9a309c89e91ac352a77f41c04da662c82bbf41faf1da3fb5e8"
+  }
+}

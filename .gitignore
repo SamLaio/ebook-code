@@ -38,6 +38,8 @@ yarn-error.log*
 /~/.tauri/*.key
 /portable/
 /src-tauri/resources/epubcheck-win64.zip
+/src-tauri/resources/converter-win64.zip
+**/__pycache__/
 **/EbookCodeData/
 
 # graft's local graph cache — regenerable, not committed (run `graft build`).

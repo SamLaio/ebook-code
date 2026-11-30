@@ -1,0 +1,3 @@
+[env]
+# HarfBuzz's combined C++ translation unit exceeds MSVC's default section limit.
+CXXFLAGS_x86_64_pc_windows_msvc = "/bigobj /utf-8"

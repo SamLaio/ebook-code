@@ -26,7 +26,7 @@ fn safe_path(path: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn stage(
+pub(crate) fn stage(
     root: &Path,
     destination: &Path,
     moves: &[ResourceMove],

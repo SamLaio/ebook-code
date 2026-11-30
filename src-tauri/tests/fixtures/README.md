@@ -1,0 +1,1 @@
+`subset-test.ttf` is an original synthetic test font generated with FontTools FontBuilder: simple triangle outlines, A/B plus unused glyphs and an AB ligature. It contains no glyphs copied from any third-party font. Used to verify character coverage, GSUB preservation, size reduction and embedding-flag handling. Licensed under this repository's license.

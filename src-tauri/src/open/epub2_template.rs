@@ -28,6 +28,8 @@ pub const NCX: &str = r#"<?xml version="1.0" encoding="utf-8"?>
 </docTitle>
 <navMap>
 <navPoint id="navPoint-1" playOrder="1">
+    <navLabel><text>第一章</text></navLabel>
+    <content src="Text/Section0001.xhtml"/>
 </navPoint>
 </navMap>
 </ncx>

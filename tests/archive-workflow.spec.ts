@@ -13,11 +13,12 @@ vi.mock('@/composables/dirty_meta', () => ({ dirty_meta: { value: [] } }))
 vi.mock('@/utils/archive', async() => import('../src/utils/archive'))
 vi.mock('@/utils/book-check', async() => import('../src/utils/book-check'))
 vi.mock('@/utils/book-repair', async() => import('../src/utils/book-repair'))
+vi.mock('@/utils/epub-convert', async() => import('../src/utils/epub-convert'))
 vi.mock('@tauri-apps/api/core', () => ({ invoke: mocks.invoke }))
 const { useArchive } = await import('../src/stores/archive')
 
 const files = {
-    mimetype: 'application/epub+zip',
+    'mimetype': 'application/epub+zip',
     'META-INF/container.xml': '<container><rootfile full-path="OPS/book.opf"/></container>',
     'OPS/book.opf': '<package version="2.0"><manifest><item id="c" href="a.xhtml" media-type="application/xhtml+xml"/><item id="missing" href="lost.png" media-type="image/png"/></manifest><spine><itemref idref="c"/></spine></package>',
     'OPS/a.xhtml': '<html><body><p id="duplicate">甲</p><p id="duplicate">乙</p><a href="a.xhtml#unknown">失效錨點</a><img src="lost.png"/></body></html>',
@@ -36,6 +37,21 @@ beforeEach(() => {
 })
 
 describe('archiving independently of book validation', () => {
+    it('previews conversion with a new nav file and applies as an unsaved work copy', async() => {
+        const source = { ...files, 'OPS/book.opf': files['OPS/book.opf'].replace('<manifest>', '<metadata><dc:title>書</dc:title><dc:language>zh-TW</dc:language></metadata><manifest>') }
+        mocks.invoke.mockImplementation(async(command: string) => command === 'book_snapshot' ? source : command === 'preview_conversion' ? { token: 'conversion-token', files: { ...source, 'OPS/nav.xhtml': '<nav epub:type="toc"/>' }, chapters: ['OPS/a.xhtml'], changes: [{ path: 'OPS/nav.xhtml', before: 0, after: 24 }] } : { content: {}, backup: 'before-convert.epub' })
+        const store = useArchive()
+        await store.previewConversion()
+        expect(store.error).toBe('')
+        expect(store.plan?.texts['OPS/nav.xhtml']).toContain('epub:type="toc"')
+        vi.stubGlobal('document', { activeElement: null })
+        vi.stubGlobal('HTMLElement', class {})
+        await store.apply()
+        expect(book.save_path).toBe('original.epub')
+        expect(changed.dirty).toBe(true)
+        expect(mocks.checkFull).toHaveBeenCalledOnce()
+        vi.unstubAllGlobals()
+    })
     it('applies available repairs with remaining manual problems and runs official validation afterwards', async() => {
         const repairable = { ...files, 'OPS/a.xhtml': files['OPS/a.xhtml'].replace('<body>', '<head><title/><title/></head><body>') }
         mocks.invoke.mockImplementation(async(command: string) => command === 'book_snapshot' ? repairable : { content: {}, backup: 'before-repair.epub' })
