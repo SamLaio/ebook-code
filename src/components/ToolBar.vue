@@ -241,7 +241,12 @@ const historyDisabled = computed(() => !epub.editable || epub.display !== DISPLA
   box-shadow: 0 0 2px var(--vscode-foreground);
 }
 .new-book-button:hover { opacity: 1; }
-.new-book-button :deep(.q-btn) { padding: 4px 7px; min-height: 38px; }
+.new-book-button :deep(.q-btn) {
+  padding: 4px 7px;
+  min-height: 38px;
+  background-color: #fff;
+  color: #0088f0;
+}
 .new-book-button :deep(.q-icon) { width: 30px; height: 30px; }
 .new-book-button :deep(.q-btn-dropdown__arrow) { width: 18px; }
 .new-book-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
