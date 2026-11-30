@@ -35,17 +35,6 @@ option.$subscribe(() => {
 </script>
 
 <template>
-  <TitleBanner
-    :dark="theme.dark"
-    dense
-  >
-    <div
-      m="x-5"
-      text="20 bold"
-    >
-      編輯器設定
-    </div>
-  </TitleBanner>
   <div
     class="q-gutter-sm"
     flex="~ justify-end"
@@ -58,7 +47,7 @@ option.$subscribe(() => {
   </div>
   <q-scroll-area
     visible
-    style="height: calc(100% - 115px);padding: 10px;"
+    style="height: calc(100% - 55px);padding: 10px;"
   >
     <div m="b-10">
       <q-select

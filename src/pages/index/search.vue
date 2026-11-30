@@ -131,17 +131,6 @@ function regexp_error_tips() {
 </script>
 
 <template>
-  <TitleBanner
-    :dark="theme.dark"
-    dense
-  >
-    <div
-      m="x-5"
-      text="20 bold"
-    >
-      搜尋
-    </div>
-  </TitleBanner>
   <div
     p="x-10"
     m="t-10"
@@ -241,7 +230,7 @@ function regexp_error_tips() {
       visible
       m="t-10"
       p="r-14"
-      style="height: calc(100% - 320px);padding-bottom: 12px;"
+      style="height: calc(100% - 260px);padding-bottom: 12px;"
       select-none
     >
       <template
