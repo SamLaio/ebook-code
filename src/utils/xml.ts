@@ -1,9 +1,8 @@
 import xmlserializer from 'xmlserializer' // 原生XMLSerializer会删除prefix，所以用xmlserializer
 
-function to_xhtml(html: string) {
+function to_xhtml(html: string, ncx = false) {
     return `<?xml version="1.0" encoding="UTF-8"?>
-    <!DOCTYPE ncx PUBLIC "-//NISO//DTD ncx 2005-1//EN"
-       "http://www.daisy.org/z3986/2005/ncx-2005-1.dtd">
+    ${ncx ? '<!DOCTYPE ncx PUBLIC "-//NISO//DTD ncx 2005-1//EN" "http://www.daisy.org/z3986/2005/ncx-2005-1.dtd">' : ''}
        
     ${html}`
 }
@@ -13,9 +12,11 @@ function xmlToDom(xml: string) {
 }
 
 function domToXml(dom: Document | Element, type: 'xhtml' | 'xml' = 'xhtml') {
+    const root = 'documentElement' in dom ? dom.documentElement : dom
+
     return type === 'xhtml' 
         ? new XMLSerializer().serializeToString(dom) 
-        : to_xhtml(xmlserializer.serializeToString(dom))
+        : to_xhtml(xmlserializer.serializeToString(dom), root.localName === 'ncx')
 }
 
 function domToObj(dom: Element) {
