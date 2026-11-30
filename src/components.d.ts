@@ -27,6 +27,7 @@ declare module 'vue' {
     MulRename: typeof import('./components/MulRename.vue')['default']
     NaviBar: typeof import('./components/NaviBar.vue')['default']
     ProblemsPanel: typeof import('./components/ProblemsPanel.vue')['default']
+    QuickOpen: typeof import('./components/QuickOpen.vue')['default']
     ReplaceResult: typeof import('./components/ReplaceResult.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']

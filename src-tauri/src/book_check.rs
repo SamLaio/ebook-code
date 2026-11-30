@@ -58,9 +58,35 @@ pub async fn book_snapshot(dir: String) -> Result<BTreeMap<String, Option<String
         .map_err(|e| e.to_string())?
 }
 
+fn list_paths(root: &Path) -> Result<Vec<String>, String> {
+    let mut paths = Vec::new();
+    for entry in walkdir::WalkDir::new(root).follow_links(false).sort_by_file_name() {
+        let entry = entry.map_err(|e| e.to_string())?;
+        if entry.file_type().is_symlink() { return Err("書籍內含符號連結，無法列出檔案".into()); }
+        if entry.file_type().is_file() {
+            paths.push(entry.path().strip_prefix(root).map_err(|e| e.to_string())?.to_string_lossy().replace('\\', "/"));
+        }
+    }
+    Ok(paths)
+}
+
+#[tauri::command]
+pub async fn book_paths(dir: String) -> Result<Vec<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || list_paths(&book_directory(&dir)?)).await.map_err(|e| e.to_string())?
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn path_listing_includes_unlisted_and_non_utf8_files_without_reading_content() {
+        let root = tempfile::tempdir().unwrap();
+        std::fs::create_dir(root.path().join("Text")).unwrap();
+        std::fs::write(root.path().join("Text/orphan.xhtml"), [0xff]).unwrap();
+        std::fs::write(root.path().join("cover.png"), [0xff, 0x00]).unwrap();
+        assert_eq!(list_paths(root.path()).unwrap(), vec!["Text/orphan.xhtml", "cover.png"]);
+    }
 
     #[test]
     fn snapshot_includes_unlisted_files_and_binary_names_without_writing() {

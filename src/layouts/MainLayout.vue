@@ -132,6 +132,7 @@ async function open_recent(path: string) {
 <template>
   <q-layout>
     <SaveChangesDialog />
+    <QuickOpen />
     <q-inner-loading
       :showing="epub.is_working"
       :dark="theme.dark"

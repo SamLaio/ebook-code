@@ -177,6 +177,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_port,
             book_check::book_snapshot,
+            book_check::book_paths,
             epubcheck::epubcheck_book,
             archive::archive_resources,
             font_subset::subset_fonts,
