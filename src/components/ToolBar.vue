@@ -56,28 +56,30 @@ const historyDisabled = computed(() => !epub.editable || epub.display !== DISPLA
           <q-item
             v-close-popup
             clickable
+            aria-label="新增 EPUB 3（預設）"
             @click="emit('create', 3)"
           >
-            <q-item-section avatar>
+            <q-item-section>
               <q-icon
                 :name="`img:${epub3Icon}`"
                 size="30px"
               />
             </q-item-section>
-            <q-item-section>新增 EPUB 3（預設）</q-item-section>
+            <q-tooltip>新增 EPUB 3（預設）</q-tooltip>
           </q-item>
           <q-item
             v-close-popup
             clickable
+            aria-label="新增 EPUB 2"
             @click="emit('create', 2)"
           >
-            <q-item-section avatar>
+            <q-item-section>
               <q-icon
                 :name="`img:${epub2Icon}`"
                 size="30px"
               />
             </q-item-section>
-            <q-item-section>新增 EPUB 2</q-item-section>
+            <q-tooltip>新增 EPUB 2</q-tooltip>
           </q-item>
         </q-list>
       </q-btn-dropdown>
