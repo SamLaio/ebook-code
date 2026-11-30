@@ -23,6 +23,7 @@ import { pending_writes } from '@/editor/pending-writes'
 import { useProblems } from '@/stores/problems'
 import { useArchive } from '@/stores/archive'
 import { createEpubDropHandler, createEpubOpener } from '@/utils/open-epub'
+import { listenEpubDrop } from '@/utils/native-drop'
 
 const problems = useProblems()
 const archive = useArchive()
@@ -70,8 +71,8 @@ const handle_drop = createEpubDropHandler({
 })
 onMounted(async() => {
     try {
-        const unlisten = await appWindow.onDragDropEvent(event => {
-            handle_drop(event.payload).catch(() => notif_negative('開啟 EPUB 失敗，請重試。'))
+        const unlisten = await listenEpubDrop(listen, payload => {
+            handle_drop(payload).catch(() => notif_negative('開啟 EPUB 失敗，請重試。'))
         })
         if (disposed) unlisten()
         else unlisten_drop = unlisten

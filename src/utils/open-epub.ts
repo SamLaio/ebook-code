@@ -35,7 +35,7 @@ export function createEpubOpener(actions: OpenActions) {
     }
 }
 
-type DropPayload = { type: 'drop' | 'enter', paths: string[] } | { type: 'leave' | 'over' }
+export type DropPayload = { type: 'drop' | 'enter', paths: string[] } | { type: 'leave' | 'over' }
 
 export function createEpubDropHandler(actions: { hover: (value: boolean)=> void, open: (path: string)=> Promise<unknown>, multiple: ()=> void }) {
     return async(payload: DropPayload) => {
