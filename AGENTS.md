@@ -15,6 +15,11 @@
 - 程式識別字、API、檔名與外部產品名稱可保留英文；第三方原始碼與授權聲明保留原文。
 - 介面語系不得自動改寫書籍正文、檔名或語言中繼資料。
 
+## 文件分工
+
+- 文件分工：`README.md` 僅介紹產品功能、安裝及使用方式，可連至其他文件；版本新增、調整、修正及遷移紀錄統一寫入根目錄 `CHANGELOG.md`。開發環境、建置、測試與簽章操作放 `docs/development.md`，不堆入 README。
+- 每次版本變更同步維護 `CHANGELOG.md`；`release/v<顯示版本>/release-notes.md` 從對應版本紀錄整理為發行說明，不能以本機且被忽略的 release notes 取代版本庫內的變更紀錄。
+
 ## 版本
 
 - 以 `src-tauri/tauri.conf.json` 的版本為核對基準；`package.json`、`src-tauri/Cargo.toml` 與相關 lockfile 的本套件版本必須一致。
