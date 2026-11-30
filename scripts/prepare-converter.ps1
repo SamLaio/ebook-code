@@ -1,9 +1,9 @@
 param([string]$Source = "$PSScriptRoot/../third_party/epub223")
 $ErrorActionPreference = 'Stop'
 $taskRoot = (Resolve-Path "$PSScriptRoot/..").Path
-$taskStage = "$taskRoot/portable/build-tools/converter-stage"
+$taskStage = "$taskRoot/.build-tools/converter-stage"
 New-Item -ItemType Directory -Force $taskStage | Out-Null
-$taskPythonZip = "$taskRoot/portable/build-tools/python-embed.zip"
+$taskPythonZip = "$taskRoot/.build-tools/python-embed.zip"
 if (!(Test-Path -LiteralPath $taskPythonZip)) {
     Invoke-WebRequest 'https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip' -OutFile $taskPythonZip
 }

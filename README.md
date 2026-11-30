@@ -1,205 +1,163 @@
-#  Ebook Code
+# Ebook Code
 
-EPUB文档编辑器，目前正在开发中。
+EPUB 2／3 桌面編輯器，提供程式碼編輯、即時預覽、資源管理、目錄編輯與書籍檢查。介面與操作方向參考 VS Code，使用正體中文（臺灣用語）。主要用途為編輯與修正 EPUB，不提供 TXT 轉 EPUB 流程。
 
-介面已改為正體中文（臺灣用語），包含主要選單、設定、對話框、錯誤訊息與 Monaco 編輯器選單。
-介面語言不會自動變更開啟書籍的正文、檔名或語言中繼資料。
+目前版本為 **v0.6.3.1**；內部套件版本為 `0.6.3+1`。
 
-## 開啟 EPUB
+## 下載與啟動
 
-工具列另提供「EPUB 2 轉 EPUB 3」與「字型子集化」。兩者先預覽、備份，再套用至未儲存工作副本；套用後執行 EPUBCheck，原檔需另按儲存才會更新。
+本機整理後的免安裝產物集中在 [release/v0.6.3.1](release/v0.6.3.1/)，版本變更見 [本機版本說明](release/v0.6.3.1/release-notes.md)。整個 `release/` 是本機建置輸出，不納入版本庫，也不代表已發布至 GitHub。
 
-轉換直接呼叫內嵌的 epub223 1.12 完整核心（包含其 XHTML、OPF、導覽與修復流程），不另外維護精簡版規則。核心原始碼與授權保留於 `third_party/epub223`；Python 與套件會封裝進單一 EXE，執行時不需另裝環境。開啟視窗只顯示說明，按套用才執行轉換；完成後保留結果與還原按鈕，關閉後可由工具列 2→3 重開。未啟用簡轉正或 Kindle 模式。EPUBCheck 作為轉換後驗證，並非轉換的前置條件。
+1. 將 `EbookCode-v0.6.3.1.zip` 解壓縮至有寫入權限的資料夾。
+2. 執行 `EbookCode-v0.6.3.1.exe`，不需安裝程式。
+3. 執行環境需為 Windows x64，並具備 Microsoft Edge WebView2 Runtime。書籍檢查與轉換所需的 Java／Python 已內嵌，不需另外安裝。
 
-字型子集化使用內嵌 HarfBuzz，支援一般 TTF／OTF，依全部文字資源（含 CSS、SVG、屬性及大小寫變體）收集字元，驗證輸出仍含原字型中對應的必要字形，僅套用縮小成功的字型。WOFF、加密／混淆宣告與不支援的特殊排版表保留並說明原因。字型內嵌旗標可由使用者明確勾選忽略；不要求提供授權文件。新增正文後可能需重新匯入完整字型，動態指令碼所產生的任意新文字不在靜態子集範圍內。
+也可單獨複製 EXE 使用。首次執行相關功能時會解壓內嵌工具，請預留磁碟空間。預覽使用本機服務，不會將書籍上傳至外部網站。
 
-字型元件來源：[mkwebfont_hb-subset](https://crates.io/crates/mkwebfont_hb-subset)（MIT）、[HarfBuzz](https://github.com/harfbuzz/harfbuzz)（MIT 類授權）、[ttf-parser](https://github.com/harfbuzz/ttf-parser)（MIT 選項）。完整聲明內嵌於字型子集化對話框。程式圖示改為自行繪製的白底灰色書頁與程式碼圖案，可用 `python scripts/create-app-icon.py`（Pillow）重建。
+## 開啟與儲存書籍
 
-可將一個 EPUB 拖入程式視窗：目前沒有未儲存修改時直接開啟；有修改時先提示，取消會保留原書。
-開啟失敗也會保留原書的未儲存標記。一次拖入多個 EPUB 會提示改為一次一個，其他類型檔案不會取代目前書籍。
-
-拖曳監聽已對齊 Rust 端 Tauri `2.0.0-beta.23` 的事件協定，修正新版 JS API 事件名稱不同造成完全無法收到檔案拖入的問題。
-
-也可在命令列啟動時指定 EPUB（相對路徑以命令執行所在目錄為準，含空白的路徑請加雙引號）：
+- 點資料夾圖示開啟 EPUB，或將一個 EPUB 拖入視窗。
+- 工具列的空白文件圖示預設新增 EPUB 3；旁邊箭頭可選 EPUB 2／3。
+- 可由命令列指定 EPUB；相對路徑以啟動命令所在目錄為準，含空白的路徑需加引號。
 
 ```powershell
 .\EbookCode-v0.6.3.1.exe .\xxxx.epub
 .\EbookCode-v0.6.3.1.exe "D:\Books\我的書籍.epub"
 ```
 
+新建、切換書籍或關閉時，若有未儲存內容，會詢問是否儲存：**Y** 儲存後繼續、**N** 不儲存後繼續、**取消／Esc** 回到編輯畫面。取消另存新檔或儲存失敗時保留目前書籍與未儲存狀態。
+
+儲存採先寫完整暫存檔、成功後才替換原書的方式；EPUB 的 `mimetype` 固定為 ZIP 第一項且不壓縮。
+
+## 編輯與資源管理
+
+- Monaco 程式碼編輯器：語法高亮、提示、補全、分頁與即時預覽。
+- Ctrl+P 檢索目前 EPUB 的檔名或路徑，支援模糊比對；方向鍵選擇、Enter 或滑鼠開啟、Esc 取消。清單包含未列入 OPF 的實體檔案；其他二進位資源可確認存在與路徑。
+- 全書搜尋與取代支援正規表示式；可編輯中繼資料、封面、目錄與資源。
+- 目錄編輯支援核取方塊及 Ctrl／Shift 複選，可批次上移、下移、進一層、退一層。
+- 工具列的彎箭頭為目前文字檔案的復原／重做，不是整本書批次操作的歷史紀錄。
+- 主題位於左側齒輪設定。側欄使用圖示提示目前功能，分頁及預覽標題列已縮減留白。
+
+### 加入外部檔案
+
+「新增檔案」可瀏覽並複選外部圖片、UTF-8 XHTML、CSS、字型、音訊、視訊、指令碼等支援資源。依 EPUB 2／3 判斷 MIME 與格式限制；需要替代資源時，由使用者選擇既有 XHTML。
+
+加入時更新 OPF manifest，XHTML 加至閱讀順序末尾；同名檔案加編號，不覆寫既有資源。加入書籍與插入編輯游標是不同操作。XHTML 引用的 CSS、圖片或字型須另外加入，工具不會自動匯入整個網站或改寫所有外部相依路徑。
+
+### 拆分章節
+
+- 「插入分割標記」：在編輯位置放入標記，本身不拆檔。
+- 「依分割標記拆成多個章節檔案」：先插入標記，再執行此按鈕。
+- 「在游標處拆成前後兩個章節檔案」：直接依目前位置拆成兩份章節檔案。
+
 ## 檢查書籍與問題面板
 
-檢查與歸檔的規範來源、規則對照及未涵蓋範圍，見 [EPUB 公開規格依據](docs/epub-rules.md)。
+**F7／檢查書籍** 執行內嵌的官方 EPUBCheck 5.4.0；**快速檢查** 執行內建結構與連結規則。問題面板列出錯誤、警告、檔案、行與列，點選問題可跳到來源位置，也可依嚴重程度、訊息與檔名篩選。
 
-「書籍 → 自動歸檔資源」可預覽並整理內部資源，套用時同步改寫相對連結、保留 ID 與閱讀順序。
-歸檔獨立於書籍檢查，既有遺失資源、失效錨點或其他內容錯誤不阻擋整理，也不會被順便修復／刪除。無法判定的引用則列出保留原位的原因，避免搬移破壞連結。
-本機桌面回歸以 `testFile/杀破狼.epub` 的副本測試，原檔不覆寫、不納入 Git。`scripts/qa-archive.ts` 可比對原始與打散資料夾後的本機 JSON 快照，確認歸回後正文／引用一致、既有問題不變及重複執行不再搬移。
-整理前會建立 `EbookCodeData/backups` 備份；可從「變更前備份與還原」復原。資料夾名稱為工具慣例，EPUB 規格並未強制。
+兩種檢查都針對目前工作內容，包括未儲存編輯，不會覆寫原 EPUB。官方檢查會臨時封裝工作副本，並非直接驗證原始 ZIP 的壓縮欄位；超過兩分鐘會停止並回報。
 
-選擇「書籍 → 檢查書籍」（F7），會在底部列出錯誤、警告、來源檔案及行號。
-參考 [Calibre Editor 的檢查流程](https://manual.calibre-ebook.com/edit.html#checking-the-book)，點選問題或右側的「檔案:行號」即可開啟來源檔案、置中顯示該行並將游標移至該行。
-使用「檢視 → 問題面板」（Ctrl+Shift+M）或狀態列可開關面板；可依嚴重程度、訊息與檔名篩選。
+內建規則涵蓋 XML、必要中繼資料、manifest、spine、重複 ID、未列入清單的資源、EPUB 2 NCX、EPUB 3 導覽，以及 XHTML／SVG／NCX／CSS 的內部連結與錨點。外部網址不會連線檢查；編輯後結果會標示過期，需重新檢查。
 
-內建檢查涵蓋 XML 格式、必要中繼資料、manifest 資源與重複 ID、未列入清單的檔案、spine 閱讀順序、EPUB 2 NCX、EPUB 3 導覽目錄，以及 XHTML／SVG／NCX／CSS 內部資源連結與錨點。
-檢查前會將使用者已編輯的程式碼、中繼資料及資源清單同步至快取，不會儲存 EPUB、刪除正文或自動修復。
+規範來源與範圍見 [EPUB 公開規格依據](docs/epub-rules.md)。
 
-檢查後可另外選「安全自動修復…」：逐項修復路徑大小寫、重複空白／相同 XHTML 標題、EPUB 2 itemref 不支援的 properties、具有備援的失效字型來源，以及 EPUB 3 修改時間與 nav 標記。可修的先套用，未能修復的問題保留手動處理；差異預覽與備份後才修改工作副本，套用後自動以 EPUBCheck 重檢並列出剩餘問題。
+### 自動修復
 
-F7／「檢查書籍」現在執行內嵌的官方 EPUBCheck 5.4.0，結果以正體中文列在問題面板，可定位至檔案、行與列。原有內建規則另由「快速檢查」執行。檢查會臨時封裝目前工作內容，包含未儲存編輯，並非驗證原始 ZIP 的既有壓縮欄位。過程不覆寫原書，超過兩分鐘會停止並回報失敗。
+「安全自動修復」先顯示可套用差異，備份後修復能確認的問題，例如路徑大小寫、重複 XHTML 標題、EPUB 2 不支援的 itemref properties、具備援的失效字型來源，以及 EPUB 3 修改時間與導覽標記。
 
-Windows x64 EXE 內嵌 EPUBCheck 與 Temurin 21 JRE；首次執行官方檢查時解壓到 EXE 旁 `EbookCodeData/tools`，不安裝全域 Java、不設定 JAVA_HOME，之後可離線檢查。開發者編譯前先執行 `./scripts/prepare-epubcheck.ps1`（固定官方版本及 SHA-256），再執行原建置流程。工具 ZIP 為可重建產物，不納入 Git。
+能修的先修，不能修的保留供手動處理；不因其他問題阻擋所有可修項目。套用後執行 EPUBCheck，剩餘問題仍列在面板。原 EPUB 另按儲存才更新。
 
-目錄編輯支援核取方塊、Ctrl／Shift 複選，可批次上移、下移、進一層、退一層。工具列依序為新增 EPUB 2／3、開檔、存檔；主題選擇移至設定。
-修改後會標示結果已過期，請重新按「檢查書籍」。外部網址不會連線檢查；ZIP 封裝細節與完整 EPUB 規範驗證仍需另用 EPUBCheck。
+### 自動歸檔
 
-## 可借鑑的後續方向
+歸檔獨立於檢查，依類型整理可判定的資源並同步更新 OPF 與相對引用，保留 ID、錨點、正文及閱讀順序。既有遺失資源或失效連結不阻擋其他資源整理；無法安全判定的項目保留原位並列出原因。
 
-產品定位為 EPUB 編輯與修正，不規劃 TXT 轉 EPUB。
-已比較本機的 ezPub 與 epub223，這輪保留為設計與測試參考，尚未移植其修復功能。
+`Text`、`Styles`、`Images`、`Fonts` 等資料夾名稱是本工具慣例，不是 EPUB 規格強制要求。
 
-| 來源 | 值得借鑑的做法 | 適用於 Ebook Code 的方向 |
-| --- | --- | --- |
-| ezPub `internal/book/chapters.go` | 可編輯的章節清單與階層、套用前先驗證順序 | 借鑑既有 EPUB 的章節管理與閱讀順序檢視，不加入 TXT 建書流程 |
-| ezPub `internal/convert/fonts.go` | 尋找 EXE 旁的 pyftsubset、維持字型檔名，子集化失敗回報原因 | 字型子集化作為獨立、可選的工具操作，保持 CSS 引用一致 |
-| epub223 `epub3itizer/conversion.py`、`repair.py` | 分階段整理 OPF、閱讀順序、導覽、資源 MIME 與連結 | 已加入「檢查書籍」與可定位的「問題」面板；安全修復仍為後續方向 |
-| epub223 `docs/repair.md`、`tests/` | 只修可確認的錯誤，保留正文、ID 與錨點，針對真實問題補回歸案例 | 修復前顯示修改差異，不猜刪正文；外部 EPUBCheck 與修復操作分開 |
+## EPUB 2 轉 EPUB 3
 
-## v0.6.3.1 免安裝版
+工具列「2→3」使用內嵌 epub223 1.12 完整核心，處理 XHTML、OPF、中繼資料、目錄及相容性修復。開啟視窗僅顯示說明，**按套用才執行**；完成後顯示變更，並保留可再次開啟的還原入口。
 
-這次修正儲存前尚未寫入的編輯內容、空白內容無法寫入、並行請求互相覆蓋，
-以及儲存失敗後未儲存標記消失、介面卡在儲存中等問題。
-EPUB 會先完整寫入同目錄暫存檔，成功後才替換原檔；`mimetype` 固定為第一個、不壓縮的 ZIP 項目。
+轉換前建立備份，結果只寫入工作副本；套用後執行 EPUBCheck。核心可能清理舊式結構與內容，請檢視差異。轉換不補造遺失資源，不啟用簡轉正或 Kindle 模式，也不以 EPUBCheck 通過作為執行前提。
 
-介面方向延續 VS Code：檔案總管、編輯分頁、快捷鍵與可靠的未儲存狀態。
+## 字型子集化
 
-2026-11-30 已完成 Windows 桌面主要流程驗證，另修正全域文字選取攔截造成元資料欄位無法用滑鼠編輯，
-以及儲存 OPF 時誤加入 NCX DOCTYPE 的問題。已實測 EPUB 2／3 新建、原生選檔開啟、
-繁體中文編輯、儲存與重開、空內容、分頁切換、預覽、元資料、搜尋替換、取消關閉，
-以及輸出檔鎖定時原檔不變、保留未儲存狀態並可重試成功。
+工具列的字型子集化功能使用 HarfBuzz，支援一般 TTF／OTF，依書內靜態文字資源收集字元。驗證必要字形仍存在後，只套用有效且縮小成功的結果；WOFF、加密／混淆宣告及不支援的特殊排版表保留並列出原因。
 
-使用 pnpm 9 安裝依賴後，在 Windows 上執行（建置端需 Rust 與 MSVC 建置工具）：
+字型內嵌旗標可由使用者明確勾選忽略，不要求提供授權文件。之後新增文字可能需要重新匯入完整字型；動態指令碼產生的任意新文字不在靜態子集範圍內。套用前備份，完成後執行 EPUBCheck。
 
-```powershell
-npx pnpm@9.15.9 install --frozen-lockfile
-npm run tauri:portable
-```
+## 常用快捷鍵
 
-輸出為 `src-tauri/target/release/eb-code.exe`，可單獨複製及重新命名，免製作安裝包、免更新簽章金鑰。
-執行端需有 WebView2 Runtime，並將程式放在有寫入權限的資料夾。
-程式依 EXE 所在位置建立資料夾，不依賴啟動時的工作目錄：
+| 快捷鍵 | 功能 |
+| --- | --- |
+| Ctrl+S | 儲存書籍 |
+| Ctrl+P | 快速檢索目前 EPUB 內的檔案 |
+| Ctrl+Z／Ctrl+Y | 目前文字編輯器的復原／重做 |
+| F7 | 執行官方 EPUBCheck |
+| Ctrl+Shift+M | 開啟／關閉問題面板 |
+| Y／N／Esc | 未儲存對話框的儲存／不儲存／取消 |
+
+## 資料夾與資料保存
 
 ```text
-EbookCode-v0.6.3.1.exe
-work/                 # 解壓、編輯、轉換與檢查暫存
-EbookCodeData/
-  backups/            # 操作前備份
-  webview/            # WebView2 資料、主題、偏好設定與最近開啟紀錄
-  window-state.json   # 視窗位置與大小
+release/v0.6.3.1/
+  EbookCode-v0.6.3.1.exe
+  EbookCode-v0.6.3.1.zip
+  release-notes.md
+  README.txt
+  EPUB規格依據.md
+.build-tools/            # 本機建置工具與下載快取，不提交
+testFile/               # 測試書籍、素材、報告與 QA 紀錄，不提交
+  qa/
+tests/                   # 自動化測試程式，隨原始碼維護
 ```
 
-移動程式時一併帶走 `EbookCodeData` 即可保留設定。舊使用者目錄的 `.EBCode` 不會被搬移或刪除。
-內部套件版本使用合法的 SemVer `0.6.3+1`，關於視窗與發行檔名顯示 `v0.6.3.1`。
+執行程式後會在 EXE 旁建立 `work/`（解壓、編輯、轉換與檢查暫存）及 `EbookCodeData/`（備份、工具、偏好設定與視窗資料），不依啟動時的工作目錄。發版輸出保持乾淨，桌面驗證使用 `testFile/qa/` 內的 EXE 副本。
 
-安裝包／更新簽章金鑰放在專案的 `~/.tauri/myapp.key`，密碼檔為同目錄的 `password.key`；
-私鑰與密碼檔已由 `.gitignore` 排除。`myapp.key.pub` 是可公開的驗證公鑰。
+移動程式時一併帶走 `EbookCodeData/` 可保留設定及備份。`work/` 可能含尚未儲存內容，不應在程式運作中清除；備份與舊快取不會自動刪除。整理前的執行資料保留於 `testFile/qa/舊執行資料-v0.6.3.1/`。
 
-驗證指令：`npm test -- --run`、`cargo test --locked --lib --manifest-path src-tauri/Cargo.toml`。
+舊 `portable/` 已拆分至版本、測試與建置工具目錄，不再作為發行位置。測試素材集中於 `testFile/`；`tests/` 是需維護的自動化測試原始碼。使用者原書僅以副本測試，不納入 Git。
 
-# Preview
+## 開發與建置
 
-![pre01](./res/pre01.jpg)
-![pre02](./res/pre02.png)
-![pre03](./res/pre03.gif)
-![pre04](./res/pre04.gif)
-![pre05](./res/pre05.gif)
+技術組合為 Vue 3、Quasar、Pinia、Monaco 與 Tauri／Rust。Windows 建置需 Node.js、pnpm 9.15.9、Rust 與 MSVC C++ 建置工具；首次準備內嵌轉換工具另需 Python 及 pip，使用者執行 EXE 時不需這些開發環境。
 
-## Features
+```powershell
+# 安裝鎖定版本的相依套件
+npx pnpm@9.15.9 install --frozen-lockfile
 
-* 支持创建ePub2和ePub3。
-* 内置几十种界面主题。
-* 代码高亮、代码提示和补全。
-* 实时预览。
-* 全书搜索、替换，支持正则。
-* 增、删、改以及重命名ePub内的文件。
-* 批量删除、重命名xhtml文件。
-* 编辑元数据、封面、目录等等。
-* 添加语义。
-* 自动生成目录。
-* 文件分割。
-* ePub3兼容ePub2。
-* 自动检测更新。
+# 準備內嵌 EPUBCheck／JRE 與轉換工具
+.\scripts\prepare-epubcheck.ps1
+.\scripts\prepare-converter.ps1
 
-## TODO
+# 啟動桌面開發模式
+npm run tauri:dev
 
-* 多文件批量处理
-* 支持插件
-* 字体子集化
-* 自定义主题颜色
-* 文件合并
-* 代码片段
-
-## Run the app
-
-### Install the dependencies
-
-```bash
-pnpm install
+# 只建置免安裝 EXE
+node node_modules/@tauri-apps/cli/tauri.js build --no-bundle
 ```
 
-### Start the app in development mode
+建置結果為 `src-tauri/target/release/eb-code.exe`。核對版本後複製至專案根目錄的 `release/v<顯示版本>/` 並重新命名。ZIP 僅包含 EXE、`README.txt` 與 `EPUB規格依據.md`，不包含測試資料、設定、工作副本、備份或金鑰。發版前檢查依 [專案慣例](AGENTS.md) 執行。
 
-```bash
-pnpm tauri:dev
+### 驗證指令
+
+```powershell
+node node_modules/vitest/vitest.mjs run
+cargo test --locked --lib --manifest-path src-tauri/Cargo.toml
+node node_modules/typescript/bin/tsc --noEmit --skipLibCheck
+node node_modules/eslint/bin/eslint.js <變更檔案>
 ```
 
-### Lint the files
+`npm run lint` 會自動修改檔案，僅需檢查時使用上面的 ESLint 指令。桌面操作須另行驗證，不能以單元測試取代。
 
-```bash
-pnpm lint
-```
+### 簽章與私密檔案
 
-### Build the app
+免安裝 `--no-bundle` 建置不需更新簽章金鑰。需要簽署更新時，沿用專案根目錄下 `~/.tauri/myapp.key` 與 `password.key`；此處的 `~` 是專案內資料夾，不是使用者家目錄。公鑰為 `myapp.key.pub`。
 
-```bash
-pnpm tauri:build
-```
+私鑰、密碼、環境設定、憑證及本機簽章腳本均須排除 Git，也不得加入發行 ZIP；不輸出秘密內容、不覆蓋既有金鑰。Tauri 更新簽章與 Windows Authenticode 程式碼簽章是不同機制。
 
-### 关于打包
+## 授權與第三方元件
 
-程序打包需要秘钥，参考 [tauri-plugin-updater](https://v2.tauri.app/plugin/updater)。
+本專案採用 [GNU GPL v3](LICENSE)。第三方元件保留各自的授權與來源聲明：
 
-生成秘钥命令
-
-```bash
-pnpm gen-key
-```
-
-或者
-
-```bash
-pnpm tauri signer generate -w ./~/.tauri/myapp.key
-```
-
-生成秘钥过程中，会要求你输入一个密码，你可以选择输入密码，或者选择留空。
-
-然后创建密码文件~/.tauri/password.key，内容就是输入的那个密码，如果留空了，创建一个空白文件即可。
-
-然后将myapp.key.pub的文件内容写入src-tauri/tauriconf.json中的`plugin.updater.pubkey`字段。
-
-最后运行`pnpm tauri:build`打包。
-
-
-## 外部資源加入與未儲存提示
-
-「新增檔案」可瀏覽外部檔案並複選加入，支援圖片、UTF-8 XHTML、CSS、字型、音訊、視訊、指令碼及其他支援格式。加入時建立備份與新工作副本，更新 OPF manifest；XHTML 加到閱讀順序末尾。同名資源自動加編號，不覆寫。原 EPUB 另按儲存才更新。媒體加入書籍與插入編輯游標為獨立操作。
-
-依 EPUB 2／3 區分 MIME 與核心格式；非核心格式需選既有 XHTML 替代資源。EPUB 3 視訊依 exempt resources 處理，播放相容性仍依閱讀器。XHTML 引用的 CSS、圖片與字型須另外加入，工具不會自動搬入整個外部網站或改寫其相依路徑。
-
-切換、新建、關閉書籍或程式時，未儲存內容先詢問「是否儲存目前的變更？」：Y 儲存後繼續、N 不儲存後繼續、取消／Esc 返回編輯。取消另存新檔或儲存失敗時，也保留目前書籍。
-
-工具列新增按鈕：空白文件圖示直接建立 EPUB 3；右側箭頭選擇 EPUB 2／3。
-章節拆分：虛線圖示先插入分割標記，再由「依分割標記拆成多個章節檔案」執行；「在游標處拆成前後兩個章節檔案」則直接在目前位置拆檔。
-
-EXE 旁的 `work/` 集中放置解壓、編輯、轉換與檢查暫存。`EbookCodeData/backups/` 保留操作前備份；舊快取不會自動刪除。工具列彎箭頭為目前文字編輯器的復原／重做，非整本書操作的歷史紀錄。
-
-Ctrl+P 快速開啟：輸入檔名或 EPUB 內路徑，即時篩選並支援模糊比對；方向鍵選擇、Enter／滑鼠開啟文字及圖片、Esc 取消。其他二進位資源可確認存在與路徑。搜尋包含未列入 OPF 的實體檔案，並於每次開啟重新取得目前書籍清單。資源側欄移除大標題，切換按鈕提示目前側欄名稱。
+- epub223 原始碼與授權位於 `third_party/epub223/`，也隨內嵌轉換工具保存。
+- EPUBCheck、Temurin JRE、Python 及相依套件的授權保留於內嵌工具中。
+- 字型處理使用 mkwebfont_hb-subset、HarfBuzz 與 ttf-parser，完整聲明可在字型子集化視窗查看。

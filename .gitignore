@@ -31,12 +31,33 @@ yarn-error.log*
 
 # local .env files
 .env.local*
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# 本機憑證與簽章私密資料；公鑰仍可納入版本庫。
+*.key
+*.pem
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.local.ps1
+key.properties
+local.properties
+credentials.json
+secrets.json
 
 #tauri
 /~/.tauri/myapp.key
 /~/.tauri/password.key
 /~/.tauri/*.key
 /portable/
+/.build-tools/
+/testFile/
+# 本機發版輸出不納入版本庫。
+/release/
 /src-tauri/resources/epubcheck-win64.zip
 /src-tauri/resources/converter-win64.zip
 **/__pycache__/

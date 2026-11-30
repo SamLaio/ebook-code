@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$cache = Join-Path $root 'portable/build-tools'
+$cache = Join-Path $root '.build-tools'
 $output = Join-Path $root 'src-tauri/resources/epubcheck-win64.zip'
 New-Item -ItemType Directory -Force $cache,(Split-Path $output) | Out-Null
 $packages = @(
