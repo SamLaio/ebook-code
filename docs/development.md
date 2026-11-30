@@ -49,7 +49,7 @@ node node_modules/eslint/bin/eslint.js <變更檔案>
 
 ZIP 僅包含 EXE、`README.txt` 與 `EPUB規格依據.md`，不包含書籍、設定、工作副本、備份或金鑰。打包後核對清單，確認包內 EXE 的 SHA-256 與已驗證的 EXE 相同。
 
-整個 `release/` 為本機發版輸出，不納入 Git。發版前檢查與操作授權依 AGENTS.md 執行；本機產出不等於已發布 GitHub Release。
+整個 `release/` 為發版輸出，不納入 Git。發版前檢查與操作授權依 AGENTS.md 執行；發布時將對應版本說明、EXE 與 ZIP 上傳 GitHub Release。
 
 桌面驗證在 `testFile/qa/` 的 EXE 副本執行，保持發版輸出乾淨。執行時在 EXE 旁建立 `work/` 與 `EbookCodeData/`；備份與未儲存工作副本須保留，不在程式運作中清除。
 

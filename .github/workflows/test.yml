@@ -20,7 +20,7 @@ jobs:
         with:
           workspaces: src-tauri
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test --run
+      - run: node node_modules/vitest/vitest.mjs run
       - name: 準備內嵌 EPUBCheck 與 Java
         shell: pwsh
         run: ./scripts/prepare-epubcheck.ps1

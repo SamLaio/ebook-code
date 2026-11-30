@@ -20,7 +20,7 @@ EPUB 2／3 桌面編輯器，提供程式碼編輯、即時預覽、資源管理
 
 目前版本為 **v0.6.3.1**，提供 Windows x64 免安裝版。
 
-1. 取得 `EbookCode-v0.6.3.1.zip`，解壓縮至有寫入權限的資料夾。
+1. 從 [v0.6.3.1 下載頁面](https://github.com/SamLaio/ebook-code/releases/tag/v0.6.3.1) 取得 `EbookCode-v0.6.3.1.zip`，解壓縮至有寫入權限的資料夾。
 2. 執行 `EbookCode-v0.6.3.1.exe` 即可啟動。
 3. 電腦需具備 Microsoft Edge WebView2 Runtime；書籍檢查與轉換所需的 Java／Python 已內嵌，不需另外安裝。
 
