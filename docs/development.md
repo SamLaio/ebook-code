@@ -67,6 +67,22 @@ ZIP 僅包含 EXE、`README.txt` 與 `EPUB規格依據.md`，不包含書籍、�
 
 本專案採用 [GNU GPL v3](../LICENSE)。第三方元件保留各自的授權與來源聲明：
 
-- epub223 原始碼與授權位於 `third_party/epub223/`，也隨內嵌轉換工具保存。
-- EPUBCheck、Temurin JRE、Python 及相依套件的授權保留於內嵌工具中。
-- 字型處理使用 mkwebfont_hb-subset、HarfBuzz 與 ttf-parser，完整聲明可在字型子集化視窗查看。
+| 專案 | 在本專案的用途 | 原始碼與授權保存位置 |
+| --- | --- | --- |
+| [taiyuuki/eb-code](https://github.com/taiyuuki/eb-code) | 本專案的原始 EPUB 編輯器 | 原始碼版本歷史與根目錄 [LICENSE](../LICENSE) |
+| [SamLaio/epub223](https://github.com/SamLaio/epub223) | EPUB 2 轉 EPUB 3 與相關修復核心 | [內嵌來源](../third_party/epub223/)、[授權](../third_party/epub223/LICENSE)，並隨轉換工具封裝 |
+| [EPUBCheck](https://github.com/w3c/epubcheck) | 官方 EPUB 規範檢查 | 內嵌 EPUBCheck 工具及其授權檔 |
+| [Eclipse Temurin 21](https://github.com/adoptium/temurin21-binaries) | 執行 EPUBCheck 的 JRE | 內嵌 Java 執行環境及其授權檔；[專案網站](https://adoptium.net/) |
+| [Python／CPython](https://github.com/python/cpython) | 執行 epub223 轉換核心 | 內嵌 Python 執行環境及其授權檔；[專案網站](https://www.python.org/) |
+| [mkwebfont_hb-subset 0.5.0](https://crates.io/crates/mkwebfont_hb-subset/0.5.0)／[hb-subset-rs 原始碼](https://github.com/henkkuli/hb-subset-rs) | 提供 HarfBuzz 字型子集化介面 | [字型元件授權聲明](../src/assets/font-licenses.txt)，亦顯示於字型子集化視窗 |
+| [HarfBuzz](https://github.com/harfbuzz/harfbuzz) | 字型子集化與排版資料處理 | 字型元件授權聲明與內嵌元件 |
+| [ttf-parser](https://github.com/harfbuzz/ttf-parser) | 解析字型並驗證必要字形 | 字型元件授權聲明與內嵌元件 |
+
+epub223 沿用並調整的轉換核心源自 [Kevin B. Hendricks／ePub3-itizer](https://github.com/kevinhendricks/ePub3-itizer)，並具有 [Sigil](https://github.com/Sigil-Ebook/Sigil) 的 plugin 開發脈絡；本程式轉換時不需啟動 Sigil。個別上游檔案仍以其原始署名與授權為準，詳見 [epub223 來源與致謝](../third_party/epub223/README.md#第三方來源與致謝)。
+
+轉換環境另封裝以下相依套件，各套件授權檔隨內嵌 Python 套件保存：
+
+- [lxml](https://github.com/lxml/lxml)：XML／XHTML 處理。
+- [Pillow](https://github.com/python-pillow/Pillow)：圖片處理。
+- [tinycss2](https://github.com/Kozea/tinycss2)：CSS 解析。
+- [webencodings](https://github.com/gsnedders/python-webencodings)：網頁文字編碼處理。

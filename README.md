@@ -83,3 +83,13 @@ EPUB 2／3 桌面編輯器，提供程式碼編輯、即時預覽、資源管理
 程式會在 EXE 旁建立 `work/` 暫存目錄及 `EbookCodeData/` 資料目錄，後者保存設定、工具與操作前備份。移動程式時一併帶走 `EbookCodeData/` 即可保留設定與備份。`work/` 可能包含未儲存內容，請勿在程式執行時清除。
 
 版本變更見 [CHANGELOG](CHANGELOG.md)；開發與建置見 [開發說明](docs/development.md)，檢查規範見 [EPUB 公開規格依據](docs/epub-rules.md)。
+
+## 專案來源與致謝
+
+- 原始編輯器：[taiyuuki/eb-code](https://github.com/taiyuuki/eb-code)。
+- EPUB 轉換核心：[SamLaio/epub223](https://github.com/SamLaio/epub223)，其上游來源包含 [ePub3-itizer](https://github.com/kevinhendricks/ePub3-itizer) 與 [Sigil](https://github.com/Sigil-Ebook/Sigil)。
+- 檢查與執行環境：[EPUBCheck](https://github.com/w3c/epubcheck)、[Eclipse Temurin JRE](https://github.com/adoptium/temurin21-binaries)、[Python／CPython](https://github.com/python/cpython)。
+- 字型處理：[mkwebfont_hb-subset](https://crates.io/crates/mkwebfont_hb-subset/0.5.0)（[原始碼](https://github.com/henkkuli/hb-subset-rs)）、[HarfBuzz](https://github.com/harfbuzz/harfbuzz)、[ttf-parser](https://github.com/harfbuzz/ttf-parser)。
+- 轉換相依套件：[lxml](https://github.com/lxml/lxml)、[Pillow](https://github.com/python-pillow/Pillow)、[tinycss2](https://github.com/Kozea/tinycss2)、[webencodings](https://github.com/gsnedders/python-webencodings)。
+
+本專案採用 [GNU GPL v3](LICENSE)；第三方元件保留各自的署名與授權聲明，保存位置見 [第三方元件說明](docs/development.md#授權與第三方元件)。
