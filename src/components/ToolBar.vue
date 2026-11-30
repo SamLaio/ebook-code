@@ -2,6 +2,7 @@
 import { useEPUB } from '@/stores/epub'
 import { useProblems } from '@/stores/problems'
 import { useArchive } from '@/stores/archive'
+import newFileIcon from '@/svg/new-file.svg'
 
 const emit = defineEmits<{
     (e: 'open'): void,
@@ -30,16 +31,39 @@ const router = useRouter()
       flex="~ justify-start items-center"
       text="#0088f0"
     >
-      <MenuIcon
-        name="create-epub-2"
-        tip="新增 EPUB 2"
-        @click="emit('create', 2)"
-      />
-      <MenuIcon
-        name="create-epub-3"
-        tip="新增 EPUB 3"
+      <q-btn-dropdown
+        split
+        unelevated
+        class="new-book-button"
+        :icon="`img:${newFileIcon}`"
+        aria-label="新增 EPUB 3；下拉選擇 EPUB 版本"
+        dropdown-icon="expand_more"
+        :disable="epub.is_working || epub.is_saving || archive.busy"
         @click="emit('create', 3)"
-      />
+      >
+        <template #label>
+          <span class="new-book-label">新增 EPUB 3</span>
+          <q-tooltip :delay="500">
+            新增 EPUB 3；箭頭可選 EPUB 2／3
+          </q-tooltip>
+        </template>
+        <q-list>
+          <q-item
+            v-close-popup
+            clickable
+            @click="emit('create', 3)"
+          >
+            <q-item-section>新增 EPUB 3（預設）</q-item-section>
+          </q-item>
+          <q-item
+            v-close-popup
+            clickable
+            @click="emit('create', 2)"
+          >
+            <q-item-section>新增 EPUB 2</q-item-section>
+          </q-item>
+        </q-list>
+      </q-btn-dropdown>
       <q-separator
         m="x-10"
         vertical
@@ -69,13 +93,13 @@ const router = useRouter()
       />
       <MenuIcon
         name="separator-horizontal"
-        tip="在標記處分割"
+        tip="依分割標記拆成多個章節檔案"
         :disable="!epub.editable"
         @click="emit('split-at-marker')"
       />
       <MenuIcon
         name="separator-vertical"
-        tip="在游標處分割"
+        tip="在游標處拆成前後兩個章節檔案"
         :disable="!epub.editable"
         @click="emit('split-at-cursor')"
       />
@@ -163,6 +187,20 @@ const router = useRouter()
 </template>
 
 <style scoped>
+.new-book-button {
+  margin: 2px 10px;
+  height: 38px;
+  color: #0088f0;
+  background: #fff;
+  opacity: 0.8;
+  border-radius: 5px;
+  box-shadow: 0 0 2px var(--vscode-foreground);
+}
+.new-book-button:hover { opacity: 1; }
+.new-book-button :deep(.q-btn) { padding: 4px 7px; min-height: 38px; }
+.new-book-button :deep(.q-icon) { width: 30px; height: 30px; }
+.new-book-button :deep(.q-btn-dropdown__arrow) { width: 18px; }
+.new-book-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .toolbar {
   display: flex;
   justify-content: space-between;
