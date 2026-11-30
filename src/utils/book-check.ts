@@ -6,6 +6,7 @@ export interface BookProblem {
     message: string
     path: string
     line: number
+    column?: number
 }
 
 export type BookFiles = Record<string, string | null>

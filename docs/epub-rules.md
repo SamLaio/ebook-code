@@ -16,7 +16,15 @@
 
 未列入 manifest 的檔案暫列建議警告：僅靠檔名不足以判定是否為規格要求列入的 publication resource，不會自動刪除。
 
-這是部分規則的編輯中檢查，不是完整的 EPUB 規格認證。尚未涵蓋完整 XML schema、所有命名空間與詞彙限制、CSS／HTML 內容模型、無障礙、所有後備鏈及跨資源屬性限制、特殊 base／srcset 的完整 URL 語意及既有 ZIP 封裝的逐欄位驗證。完整符合性檢查請使用 [W3C EPUBCheck](https://www.w3.org/publishing/epubcheck/)。
+以上是「快速檢查」的部分規則，尚未涵蓋完整 XML schema、所有命名空間與詞彙限制、CSS／HTML 內容模型、無障礙、所有後備鏈及跨資源屬性限制、特殊 base／srcset 的完整 URL 語意及既有 ZIP 封裝的逐欄位驗證。
+
+## 內嵌官方 EPUBCheck
+
+F7／「檢查書籍」執行 [W3C EPUBCheck 5.4.0](https://github.com/w3c/epubcheck/releases/tag/v5.4.0)，使用官方 schema 與規則，並以 `--locale zh-TW` 產生正體中文 JSON 報告。部分底層 schema 訊息仍可能是英文。問題面板保留官方代碼、檔案、行與列；沒有檔案位置的全書問題不跳轉。完整規格檢查不等同於人工無障礙或閱讀器相容性驗證。
+
+檢查目前工作副本：先提交已編輯內容，臨時封裝到獨立目錄，檢查後清除臨時檔，不覆寫原 EPUB。封裝會正規化 ZIP，故不代表驗證原始檔案的既有 ZIP 欄位。檢查超過兩分鐘或引擎異常會顯示未完成，不視為通過。自動歸檔／安全修復的預演仍使用快速檢查；需要完整覆驗時按 F7。
+
+EXE 內嵌官方 EPUBCheck 分發包與 [Eclipse Temurin](https://adoptium.net/docs/faq/) 21.0.13.1+2 Windows x64 JRE，首次使用時解壓至 `EbookCodeData/tools/epubcheck-5.4.0-temurin-21.0.13.1-2`。保留分發包的 LICENSE、NOTICE 與 Java legal 資料；EPUBCheck 為 BSD-3-Clause，Temurin 為 GPLv2 with Classpath Exception。固定版本、下載來源與 SHA-256 記錄於 `scripts/prepare-epubcheck.ps1`；Java 對應來源為 [jdk-21.0.13.1+2](https://github.com/adoptium/temurin21-binaries/releases/tag/jdk-21.0.13.1%2B2)。
 
 ## 自動歸檔的規則
 

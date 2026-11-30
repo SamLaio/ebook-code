@@ -16,6 +16,7 @@ export const useProblems = defineStore('problems', () => {
     const checked = ref(false)
     const problems = ref<BookProblem[]>([])
     const error = ref('')
+    const engine = ref('內建快速檢查')
     const revision = ref(-1)
     const checkedDir = ref('')
     const stale = computed(() => checked.value && (revision.value !== changed.revision || checkedDir.value !== epub.dir))
@@ -26,10 +27,11 @@ export const useProblems = defineStore('problems', () => {
         checked.value = false
         problems.value = []
         error.value = ''
+        engine.value = '內建快速檢查'
         visible.value = false
     }, { flush: 'sync' })
 
-    async function check() {
+    async function check(full: unknown = false) {
         if (!epub.editable || running.value || epub.is_working || epub.is_saving) {
             return
         }
@@ -52,11 +54,21 @@ export const useProblems = defineStore('problems', () => {
                 await epub.save_opf()
             }
             const startRevision = changed.revision
-            const files = await invoke<BookFiles>('book_snapshot', { dir })
+            let results: BookProblem[]
+            if (full === true) {
+                const report = await invoke<{ version: string, problems: BookProblem[] }>('epubcheck_book', { dir })
+                results = report.problems
+                if (dir === epub.dir) engine.value = `EPUBCheck ${report.version}`
+            }
+            else {
+                const files = await invoke<BookFiles>('book_snapshot', { dir })
+                results = checkBook(files)
+                if (dir === epub.dir) engine.value = '內建快速檢查'
+            }
             if (dir !== epub.dir) {
                 return
             }
-            problems.value = checkBook(files)
+            problems.value = results
             revision.value = startRevision
             checkedDir.value = dir
             checked.value = true
@@ -72,6 +84,7 @@ export const useProblems = defineStore('problems', () => {
     }
 
     async function open(problem: BookProblem) {
+        if (!problem.path) return
         let node = epub.flat_nodes[problem.path] ?? { id: problem.path, name: problem.path, type: 'other' }
         if (problem.path === 'mimetype' || /\.svg$/i.test(problem.path)) {
             node = { ...node, type: 'source' }
@@ -84,7 +97,8 @@ export const useProblems = defineStore('problems', () => {
             if (epub.current.id === problem.path) {
                 const editor = get_editor()
                 const line = Math.min(problem.line, editor.getModel()?.getLineCount() ?? 1)
-                editor.setPosition({ lineNumber: line, column: 1 })
+                const column = Math.min(problem.column ?? 1, editor.getModel()?.getLineMaxColumn?.(line) ?? Number.MAX_SAFE_INTEGER)
+                editor.setPosition({ lineNumber: line, column })
                 editor.revealLineInCenter(line)
                 editor.focus()
             }
@@ -94,5 +108,6 @@ export const useProblems = defineStore('problems', () => {
         }
     }
 
-    return { visible, running, checked, problems, error, stale, errors, warnings, check, open }
+    const checkFull = () => check(true)
+    return { visible, running, checked, problems, error, engine, stale, errors, warnings, check, checkFull, open }
 })

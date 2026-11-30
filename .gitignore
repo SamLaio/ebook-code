@@ -37,6 +37,7 @@ yarn-error.log*
 /~/.tauri/password.key
 /~/.tauri/*.key
 /portable/
+/src-tauri/resources/epubcheck-win64.zip
 **/EbookCodeData/
 
 # graft's local graph cache — regenerable, not committed (run `graft build`).

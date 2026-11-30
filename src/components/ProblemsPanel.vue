@@ -26,11 +26,14 @@ const results = computed(() => problems.problems.filter(p => (filter.value === '
       <q-space />
       <q-btn flat dense label="安全自動修復…" :disable="!problems.checked || problems.stale || problems.running || archive.busy" @click="archive.previewRepair" />
       <q-btn
+        flat dense label="快速檢查" :disable="problems.running" @click="problems.check()"
+      />
+      <q-btn
         flat
         dense
-        label="檢查書籍"
+        label="EPUBCheck 檢查"
         :loading="problems.running"
-        @click="problems.check"
+        @click="problems.checkFull"
       />
       <q-btn
         flat
@@ -51,7 +54,7 @@ const results = computed(() => problems.problems.filter(p => (filter.value === '
         placeholder="搜尋訊息或檔案"
         class="problems-search"
       >
-      <span class="problems-note">內建結構與連結檢查 · 完整規範驗證請另用 EPUBCheck</span>
+      <span class="problems-note">{{ problems.engine }} · 檢查目前工作內容，原 EPUB 不會被覆寫</span>
     </div>
     <div
       class="problems-results"
@@ -70,7 +73,7 @@ const results = computed(() => problems.problems.filter(p => (filter.value === '
         正在檢查書籍…
       </p>
       <p v-else-if="!problems.checked">
-        按「檢查書籍」檢查目前編輯中的書籍。
+        按「EPUBCheck 檢查」檢查目前編輯中的書籍。
       </p>
       <p v-else-if="!problems.problems.length">
         未發現問題。
@@ -85,8 +88,8 @@ const results = computed(() => problems.problems.filter(p => (filter.value === '
         @click="problems.open(problem)"
       >
         <span :class="problem.severity === 'error' ? 'problem-error' : 'problem-warning'">{{ problem.severity === 'error' ? '⊗ 錯誤' : '⚠ 警告' }}</span>
-        <span class="problem-message">{{ problem.message }}</span>
-        <span class="problem-location">{{ problem.path }}:{{ problem.line }}</span>
+        <span class="problem-message">{{ problem.code }} · {{ problem.message }}</span>
+        <span class="problem-location">{{ problem.path ? `${problem.path}:${problem.line}${problem.column ? `:${problem.column}` : ''}` : '全書' }}</span>
       </button>
     </div>
   </section>

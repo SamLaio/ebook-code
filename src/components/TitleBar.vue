@@ -659,7 +659,7 @@ defineExpose({
             v-close-popup
             :disable="!epub.editable || problems.running"
             clickable
-            @click="problems.check"
+          @click="problems.checkFull"
           >
             <q-item-section>檢查書籍</q-item-section>
             <q-item-section side>

@@ -26,7 +26,7 @@ onBeforeMount(() => {
         if (epub.editable && (e.key === 'F7' || e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'm')) {
             e.preventDefault()
             if (e.key === 'F7') {
-                problems.check()
+                problems.checkFull()
             }
             else {
                 problems.visible = !problems.visible

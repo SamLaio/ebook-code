@@ -10,6 +10,7 @@ use warp::Filter;
 mod async_proc;
 mod archive;
 mod book_check;
+mod epubcheck;
 mod clean;
 mod command;
 mod contents;
@@ -173,6 +174,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_port,
             book_check::book_snapshot,
+            epubcheck::epubcheck_book,
             archive::archive_resources,
             command::open_epub_on_setup,
             command::open_epub,

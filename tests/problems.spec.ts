@@ -28,6 +28,27 @@ beforeEach(() => {
 })
 
 describe('book problems workflow', () => {
+    it('runs official EPUBCheck on the current work copy and retains its line and column', async() => {
+        mocks.invoke.mockImplementation(async(command: string) => command === 'epubcheck_book'
+            ? { version: '5.4.0', problems: [{ path: 'OPS/a.xhtml', line: 12, column: 7, code: 'RSC-005', message: '格式錯誤', severity: 'error' }] }
+            : { mimetype: 'application/epub+zip' })
+        const store = useProblems()
+        await store.checkFull()
+        expect(store.engine).toBe('EPUBCheck 5.4.0')
+        expect(store.problems).toHaveLength(1)
+        expect(store.problems[0].column).toBe(7)
+        expect(store.checked).toBe(true)
+    })
+    it('does not claim official validation passed when the engine fails', async() => {
+        mocks.invoke.mockImplementation(async(command: string) => {
+            if (command === 'epubcheck_book') throw new Error('engine unavailable')
+            return { mimetype: 'application/epub+zip' }
+        })
+        const store = useProblems()
+        await store.checkFull()
+        expect(store.checked).toBe(false)
+        expect(store.error).toContain('engine unavailable')
+    })
     it('waits for unsaved editor writes and marks results stale after edits', async() => {
         const store = useProblems()
         await store.check()
