@@ -18,10 +18,10 @@ EPUB 2／3 桌面編輯器，提供程式碼編輯、即時預覽、資源管理
 
 ## 安裝
 
-目前版本為 **v0.6.3.1**，提供 Windows x64 免安裝版。
+目前版本為 **v0.6.3.2**，提供 Windows x64 免安裝版。
 
-1. 從 [v0.6.3.1 下載頁面](https://github.com/SamLaio/ebook-code/releases/tag/v0.6.3.1) 取得 `EbookCode-v0.6.3.1.zip`，解壓縮至有寫入權限的資料夾。
-2. 執行 `EbookCode-v0.6.3.1.exe` 即可啟動。
+1. 從 [v0.6.3.2 下載頁面](https://github.com/SamLaio/ebook-code/releases) 取得 `EbookCode-v0.6.3.2.zip`，解壓縮至有寫入權限的資料夾。
+2. 執行 `EbookCode-v0.6.3.2.exe` 即可啟動。
 3. 電腦需具備 Microsoft Edge WebView2 Runtime；書籍檢查與轉換所需的 Java／Python 已內嵌，不需另外安裝。
 
 ## 使用
@@ -33,7 +33,7 @@ EPUB 2／3 桌面編輯器，提供程式碼編輯、即時預覽、資源管理
 也可以由命令列開檔，含空白的路徑請加引號：
 
 ```powershell
-.\EbookCode-v0.6.3.1.exe "D:\Books\我的書籍.epub"
+.\EbookCode-v0.6.3.2.exe "D:\Books\我的書籍.epub"
 ```
 
 編輯後按 Ctrl+S 儲存。切換書籍或關閉時，如有未儲存內容，可按 **Y** 儲存、**N** 不儲存、**取消／Esc** 返回編輯。儲存失敗時會保留目前內容。
@@ -71,6 +71,8 @@ EPUB 2／3 桌面編輯器，提供程式碼編輯、即時預覽、資源管理
 | --- | --- |
 | Ctrl+S | 儲存書籍 |
 | Ctrl+P | 快速檢索書內檔案 |
+| Ctrl+W | 關閉目前分頁 |
+| Ctrl+Page Up／Ctrl+Page Down | 向左／向右切換分頁（可循環） |
 | Ctrl+Z／Ctrl+Y | 目前文字編輯器的復原／重做 |
 | F7 | 執行 EPUBCheck |
 | Ctrl+Shift+M | 開啟／關閉問題面板 |

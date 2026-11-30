@@ -1,6 +1,6 @@
 {
   "productName": "Ebook Code",
-  "version": "0.6.3+1",
+  "version": "0.6.3+2",
   "identifier": "com.tauri.ebcode",
   "build": {
     "beforeDevCommand": "pnpm dev",

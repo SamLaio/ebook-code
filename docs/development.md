@@ -6,7 +6,7 @@
 
 本專案使用 Vue 3、Quasar、Pinia、Monaco 與 Tauri／Rust。Windows 建置需 Node.js、pnpm 9.15.9、Rust 與 MSVC C++ 建置工具；首次準備內嵌轉換環境另需 Python 與 pip。
 
-內部版本使用合法 SemVer `0.6.3+1`，使用者顯示版本為 `v0.6.3.1`。版本核對以 `src-tauri/tauri.conf.json` 為基準，保持 package.json、Cargo.toml 及相關 lockfile 一致。
+內部版本使用合法 SemVer `0.6.3+2`，使用者顯示版本為 `v0.6.3.2`。版本核對以 `src-tauri/tauri.conf.json` 為基準，保持 package.json、Cargo.toml 及相關 lockfile 一致。
 
 ## 安裝相依套件與建置
 

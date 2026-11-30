@@ -9,11 +9,25 @@ import { useActivity } from '@/composables/useActivity'
 import { usePreview } from '@/stores/preview'
 import ProblemsPanel from '@/components/ProblemsPanel.vue'
 import AutoArchive from '@/components/AutoArchive.vue'
+import { createTabShortcutHandler } from '@/utils/tab-shortcuts'
+import { useArchive } from '@/stores/archive'
+import { pending_writes } from '@/editor/pending-writes'
 
 const preview = usePreview()
 const theme = useTheme()
 const epub = useEPUB()
 const activity_node = useActivity()
+const archive = useArchive()
+let closing_tab = false
+
+const tabShortcut = createTabShortcutHandler({
+    tabs: () => epub.tabs,
+    blocked: () => !epub.editable || epub.is_working || epub.is_saving || epub.is_reading || archive.busy || closing_tab || !!document.querySelector('[role="dialog"]'),
+    close: close_file,
+    open: open_file,
+})
+onMounted(() => document.addEventListener('keydown', tabShortcut, true))
+onBeforeUnmount(() => document.removeEventListener('keydown', tabShortcut, true))
 
 const sidebar_width = ref(250)
 
@@ -23,17 +37,19 @@ function open_file(node: FileNode) {
     epub.open(node)
 }
 
-function close_file(node: FileNode) {
-    if (node.open) {
-        epub.open_pre(node)
+async function close_file(node: FileNode) {
+    if (closing_tab || epub.is_working || epub.is_saving || epub.is_reading || archive.busy) return
+    closing_tab = true
+    try {
+        await pending_writes.flush()
+        if (node.open) epub.open_pre(node)
+        else arr_remove(epub.tabs, node)
+        if (epub.tabs.length === 0) activity_node.close()
     }
-    else {
-        arr_remove(epub.tabs, node)
+    catch (_) {
+        notif_negative('寫入快取失敗，分頁仍保留，請重試儲存。')
     }
-    if (epub.tabs.length === 0) {
-        activity_node.close()
-    }
-
+    finally { closing_tab = false }
 }
 
 function scroll_ytx(e: WheelEvent) {
@@ -131,16 +147,16 @@ function scroll_ytx(e: WheelEvent) {
                   </div>
                 </TitleBanner>
                 <CodeEditor
-                  v-show="epub.display === DISPLAY.CODE"
+                  v-show="epub.tabs.length > 0 && epub.display === DISPLAY.CODE"
                   :language="epub.current.lang"
                   :code="epub.current.code"
                 />
 
                 <ImageViewer
-                  v-show="epub.display === DISPLAY.IMAGE"
+                  v-show="epub.tabs.length > 0 && epub.display === DISPLAY.IMAGE"
                   :src="epub.current.src"
                 />
-                <MetaSet v-if="epub.display === DISPLAY.METADATA" />
+                <MetaSet v-if="epub.tabs.length > 0 && epub.display === DISPLAY.METADATA" />
               </template>
               <template #after>
                 <HtmlPreview v-if="preview.display" />
