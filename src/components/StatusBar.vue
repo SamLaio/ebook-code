@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { changed } from '@/invoke'
 import { useEPUB } from '@/stores/epub'
+import { useProblems } from '@/stores/problems'
 
 const epub = useEPUB()
+const problems = useProblems()
 </script>
 
 <template>
@@ -21,6 +23,15 @@ const epub = useEPUB()
       {{ epub.save_path || '未命名.epub' }} <span v-show="changed.dirty">*</span> - epub {{ epub.version }}
     </div>
     <div flex="~">
+      <q-btn
+        v-if="epub.editable"
+        flat
+        dense
+        size="sm"
+        :label="problems.running ? '檢查中…' : `問題 ${problems.errors} / 警告 ${problems.warnings}${problems.stale ? '（已過期）' : ''}`"
+        aria-label="顯示問題面板"
+        @click="problems.visible = !problems.visible"
+      />
       <div
         v-show="epub.is_saving"
         flex="~ items-center justify-between"

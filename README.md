@@ -5,6 +5,16 @@ EPUB文档编辑器，目前正在开发中。
 介面已改為正體中文（臺灣用語），包含主要選單、設定、對話框、錯誤訊息與 Monaco 編輯器選單。
 介面語言不會自動變更開啟書籍的正文、檔名或語言中繼資料。
 
+## 檢查書籍與問題面板
+
+選擇「書籍 → 檢查書籍」（F7），會在底部列出錯誤、警告、來源檔案及行號。
+參考 [Calibre Editor 的檢查流程](https://manual.calibre-ebook.com/edit.html#checking-the-book)，點選問題或右側的「檔案:行號」即可開啟來源檔案、置中顯示該行並將游標移至該行。
+使用「檢視 → 問題面板」（Ctrl+Shift+M）或狀態列可開關面板；可依嚴重程度、訊息與檔名篩選。
+
+內建檢查涵蓋 XML 格式、必要中繼資料、manifest 資源與重複 ID、未列入清單的檔案、spine 閱讀順序、EPUB 2 NCX、EPUB 3 導覽目錄，以及 XHTML／SVG／NCX／CSS 內部資源連結與錨點。
+檢查前會將使用者已編輯的程式碼、中繼資料及資源清單同步至快取，不會儲存 EPUB、刪除正文或自動修復。
+修改後會標示結果已過期，請重新按「檢查書籍」。外部網址不會連線檢查；ZIP 封裝細節與完整 EPUB 規範驗證仍需另用 EPUBCheck。
+
 ## 可借鑑的後續方向
 
 產品定位為 EPUB 編輯與修正，不規劃 TXT 轉 EPUB。
@@ -14,7 +24,7 @@ EPUB文档编辑器，目前正在开发中。
 | --- | --- | --- |
 | ezPub `internal/book/chapters.go` | 可編輯的章節清單與階層、套用前先驗證順序 | 借鑑既有 EPUB 的章節管理與閱讀順序檢視，不加入 TXT 建書流程 |
 | ezPub `internal/convert/fonts.go` | 尋找 EXE 旁的 pyftsubset、維持字型檔名，子集化失敗回報原因 | 字型子集化作為獨立、可選的工具操作，保持 CSS 引用一致 |
-| epub223 `epub3itizer/conversion.py`、`repair.py` | 分階段整理 OPF、閱讀順序、導覽、資源 MIME 與連結 | 優先做類似 VS Code「問題」面板的「檢查書籍」，讓問題可定位並逐項修正 |
+| epub223 `epub3itizer/conversion.py`、`repair.py` | 分階段整理 OPF、閱讀順序、導覽、資源 MIME 與連結 | 已加入「檢查書籍」與可定位的「問題」面板；安全修復仍為後續方向 |
 | epub223 `docs/repair.md`、`tests/` | 只修可確認的錯誤，保留正文、ID 與錨點，針對真實問題補回歸案例 | 修復前顯示修改差異，不猜刪正文；外部 EPUBCheck 與修復操作分開 |
 
 ## v0.6.3.1 免安裝版

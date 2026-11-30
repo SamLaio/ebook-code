@@ -10,6 +10,7 @@ import { useEPUB } from '@/stores/epub'
 import { changed } from '@/invoke'
 import { useActivity } from '@/composables/useActivity'
 import { usePreview } from '@/stores/preview'
+import ProblemsPanel from '@/components/ProblemsPanel.vue'
 
 const preview = usePreview()
 const theme = useTheme()
@@ -79,96 +80,99 @@ app_window.onCloseRequested(async event => {
     pst="rel"
     style="min-height: inherit;"
   >
-    <div
-      flex="~"
-      style="height: calc(100vh - 105px);"
-    >
-      <NaviBar />
-      <q-splitter
-        v-model="sidebar_width"
-        unit="px"
-        :limits="[250, 600]"
-        separator-class="sprt"
-        flex="1"
+    <div class="book-workspace">
+      <div
+        flex="~"
+        style="flex: 1; min-height: 0; overflow: hidden;"
       >
-        <template #before>
-          <router-view v-slot="{ Component }">
-            <keep-alive>
-              <component :is="Component" />
-            </keep-alive>
-          </router-view>
-        </template>
-  
-        <template #after>
-          <q-splitter
-            v-model="preview.width"
-            :limits="preview_limits"
-            :disable="!preview.display"
-            unit="px"
-            separator-class="sprt"
-            reverse
-            @update:model-value="(v) => { if (v === 0) { preview.close() } }"
-          >
-            <template #before>
-              <TitleBanner
-                :dark="theme.dark"
-                dense
-              >
-                <div 
-                  flex="~ justify-between items-center"
+        <NaviBar />
+        <q-splitter
+          v-model="sidebar_width"
+          unit="px"
+          :limits="[250, 600]"
+          separator-class="sprt"
+          flex="1"
+        >
+          <template #before>
+            <router-view v-slot="{ Component }">
+              <keep-alive>
+                <component :is="Component" />
+              </keep-alive>
+            </router-view>
+          </template>
+
+          <template #after>
+            <q-splitter
+              v-model="preview.width"
+              :limits="preview_limits"
+              :disable="!preview.display"
+              unit="px"
+              separator-class="sprt"
+              reverse
+              @update:model-value="(v) => { if (v === 0) { preview.close() } }"
+            >
+              <template #before>
+                <TitleBanner
+                  :dark="theme.dark"
+                  dense
                 >
-                  <q-scroll-area
-                    visible
-                    style="height: 50px;"
-                    class="tag-scroll"
-                    flex="1"
-                    @mousewheel.prevent="scroll_ytx"
-                  >
-                    <draggable
-                      :list="epub.tabs"
-                      item-key="id"
-                      animation="200"
-                      force-fallback
-                      class="flex items-center flex-nowrap"
-                    >
-                      <template #item="{ element: node }">
-                        <TitleTag
-                          :node="node"
-                          @close="close_file"
-                          @open="open_file"
-                        />
-                      </template>
-                    </draggable>
-                  </q-scroll-area>
                   <div
-                    class="i-codicon:layout-sidebar-right"
-                    w="20"
-                    h="20"
-                    m="x-5"
-                    op="60 hover:100"
-                    pointer
-                    @click="preview.toggle"
-                  />
-                </div>
-              </TitleBanner>
-              <CodeEditor
-                v-show="epub.display === DISPLAY.CODE"
-                :language="epub.current.lang"
-                :code="epub.current.code"
-              />
-          
-              <ImageViewer
-                v-show="epub.display === DISPLAY.IMAGE"
-                :src="epub.current.src"
-              />
-              <MetaSet v-if="epub.display === DISPLAY.METADATA" />
-            </template>
-            <template #after>
-              <HtmlPreview v-if="preview.display" />
-            </template>
-          </q-splitter>
-        </template>
-      </q-splitter>
+                    flex="~ justify-between items-center"
+                  >
+                    <q-scroll-area
+                      visible
+                      style="height: 50px;"
+                      class="tag-scroll"
+                      flex="1"
+                      @mousewheel.prevent="scroll_ytx"
+                    >
+                      <draggable
+                        :list="epub.tabs"
+                        item-key="id"
+                        animation="200"
+                        force-fallback
+                        class="flex items-center flex-nowrap"
+                      >
+                        <template #item="{ element: node }">
+                          <TitleTag
+                            :node="node"
+                            @close="close_file"
+                            @open="open_file"
+                          />
+                        </template>
+                      </draggable>
+                    </q-scroll-area>
+                    <div
+                      class="i-codicon:layout-sidebar-right"
+                      w="20"
+                      h="20"
+                      m="x-5"
+                      op="60 hover:100"
+                      pointer
+                      @click="preview.toggle"
+                    />
+                  </div>
+                </TitleBanner>
+                <CodeEditor
+                  v-show="epub.display === DISPLAY.CODE"
+                  :language="epub.current.lang"
+                  :code="epub.current.code"
+                />
+
+                <ImageViewer
+                  v-show="epub.display === DISPLAY.IMAGE"
+                  :src="epub.current.src"
+                />
+                <MetaSet v-if="epub.display === DISPLAY.METADATA" />
+              </template>
+              <template #after>
+                <HtmlPreview v-if="preview.display" />
+              </template>
+            </q-splitter>
+          </template>
+        </q-splitter>
+      </div>
+      <ProblemsPanel />
     </div>
     <!-- 设置封面 -->
     <CoverSet />
@@ -178,6 +182,7 @@ app_window.onCloseRequested(async event => {
 </template>
 
 <style>
+.book-workspace { display: flex; flex-direction: column; height: calc(100vh - 105px); }
 .tag-scroll .q-scrollarea__thumb {
     background-color: var(--vscode-scrollbarSlider-background);
     width: 14px;

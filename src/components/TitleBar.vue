@@ -20,6 +20,9 @@ import { fmt_html } from '@/utils/format'
 import { dirname, extname, filename } from '@/utils/path'
 import { useRecent } from '@/stores/recent'
 import { pending_writes } from '@/editor/pending-writes'
+import { useProblems } from '@/stores/problems'
+
+const problems = useProblems()
 
 const appWindow = new Window('main')
 const is_maximized = ref(false)
@@ -635,6 +638,17 @@ defineExpose({
       >
         <q-list>
           <q-item
+            v-close-popup
+            :disable="!epub.editable || problems.running"
+            clickable
+            @click="problems.check"
+          >
+            <q-item-section>檢查書籍</q-item-section>
+            <q-item-section side>
+              F7
+            </q-item-section>
+          </q-item>
+          <q-item
             v-close-popup="epub.editable"
             :disable="!epub.editable"
             :clickable="epub.editable"
@@ -676,6 +690,17 @@ defineExpose({
     >
       <q-menu>
         <q-list>
+          <q-item
+            v-close-popup
+            :disable="!epub.editable"
+            clickable
+            @click="problems.visible = !problems.visible"
+          >
+            <q-item-section>問題面板</q-item-section>
+            <q-item-section side>
+              Ctrl+Shift+M
+            </q-item-section>
+          </q-item>
           <q-item
             :disable="!epub.editable"
             :clickable="epub.editable"

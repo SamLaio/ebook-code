@@ -1555,7 +1555,7 @@ const useEPUB = defineStore('epub', {
             }
 
             // TODO: 增加其他文件类型的预览
-            if (is_text(node.id) || is_image(node.id) || is_style(node.id) || node.type === 'metadata' || is_scripts(node.id)) {
+            if (is_text(node.id) || is_image(node.id) || is_style(node.id) || node.type === 'metadata' || node.type === 'source' || is_scripts(node.id)) {
                 this.tabs.push(node)
             }
         },
@@ -1669,7 +1669,7 @@ const useEPUB = defineStore('epub', {
 
             // 如果有已打开的节点且是文本文件，记录它的滚动位置
             if (activity_nodes.opened_node) {
-                if (is_text(activity_nodes.opened_node.id)) {
+                if (is_text(activity_nodes.opened_node.id) || activity_nodes.opened_node.type === 'source') {
                     const line = get_scroll_top()
                     this.add_scroll_top(activity_nodes.opened_node.id, line)
                 }
@@ -1679,7 +1679,7 @@ const useEPUB = defineStore('epub', {
             this.is_toogle = true // 切换文件
 
             // 分情况打开标签
-            if (is_text(node.id)) {
+            if (is_text(node.id) || node.type === 'source') {
                 this.is_reading = true
                 try {
                     const payload = await invoke_get_text(node.id, this.dir)

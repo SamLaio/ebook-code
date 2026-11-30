@@ -9,18 +9,29 @@ import { check_update } from '@/notif/update'
 import { useOption } from '@/stores/option'
 import { useRecent } from '@/stores/recent'
 import { useTheme } from '@/stores/theme'
+import { useProblems } from '@/stores/problems'
 
 const titlebar = useCompRef(TitleBar)
 const epub = useEPUB()
 const option = useOption()
 const recent = useRecent()
 const theme = useTheme()
+const problems = useProblems()
 const router = useRouter()
 
 onBeforeMount(() => {
     document.documentElement.classList.add('monaco-component')
 
     document.addEventListener('keydown', function(e: KeyboardEvent) {
+        if (epub.editable && (e.key === 'F7' || e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'm')) {
+            e.preventDefault()
+            if (e.key === 'F7') {
+                problems.check()
+            }
+            else {
+                problems.visible = !problems.visible
+            }
+        }
         if (epub.display === DISPLAY.CODE) {
             if ((e.key === '-' || e.key === '_') && e.ctrlKey) {
                 e.preventDefault()

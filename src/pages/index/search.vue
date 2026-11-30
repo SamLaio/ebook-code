@@ -241,7 +241,7 @@ function regexp_error_tips() {
       visible
       m="t-10"
       p="r-14"
-      style="height: calc(100vh - 425px);padding-bottom: 12px;"
+      style="height: calc(100% - 320px);padding-bottom: 12px;"
       select-none
     >
       <template

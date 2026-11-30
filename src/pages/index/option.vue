@@ -52,7 +52,7 @@ option.$subscribe(() => {
   </div>
   <q-scroll-area
     visible
-    style="height: calc(100vh - 220px);padding: 10px;"
+    style="height: calc(100% - 115px);padding: 10px;"
   >
     <div m="b-10">
       <q-input
