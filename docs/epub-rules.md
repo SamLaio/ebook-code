@@ -22,7 +22,7 @@
 
 F7／「檢查書籍」執行 [W3C EPUBCheck 5.4.0](https://github.com/w3c/epubcheck/releases/tag/v5.4.0)，使用官方 schema 與規則，並以 `--locale zh-TW` 產生正體中文 JSON 報告。部分底層 schema 訊息仍可能是英文。問題面板保留官方代碼、檔案、行與列；沒有檔案位置的全書問題不跳轉。完整規格檢查不等同於人工無障礙或閱讀器相容性驗證。
 
-檢查目前工作副本：先提交已編輯內容，臨時封裝到獨立目錄，檢查後清除臨時檔，不覆寫原 EPUB。封裝會正規化 ZIP，故不代表驗證原始檔案的既有 ZIP 欄位。檢查超過兩分鐘或引擎異常會顯示未完成，不視為通過。自動歸檔／安全修復的預演仍使用快速檢查；需要完整覆驗時按 F7。
+檢查目前工作副本：先提交已編輯內容，臨時封裝到獨立目錄，檢查後清除臨時檔，不覆寫原 EPUB。封裝會正規化 ZIP，故不代表驗證原始檔案的既有 ZIP 欄位。檢查超過兩分鐘或引擎異常會顯示未完成，不視為通過。自動歸檔獨立於檢查，不會先檢查或在套用後自動檢查；安全修復仍做快速規則預演，需要完整覆驗時按 F7。
 
 EXE 內嵌官方 EPUBCheck 分發包與 [Eclipse Temurin](https://adoptium.net/docs/faq/) 21.0.13.1+2 Windows x64 JRE，首次使用時解壓至 `EbookCodeData/tools/epubcheck-5.4.0-temurin-21.0.13.1-2`。保留分發包的 LICENSE、NOTICE 與 Java legal 資料；EPUBCheck 為 BSD-3-Clause，Temurin 為 GPLv2 with Classpath Exception。固定版本、下載來源與 SHA-256 記錄於 `scripts/prepare-epubcheck.ps1`；Java 對應來源為 [jdk-21.0.13.1+2](https://github.com/adoptium/temurin21-binaries/releases/tag/jdk-21.0.13.1%2B2)。
 
@@ -35,7 +35,9 @@ EPUB 3.3 §4.2.2 允許一般書籍資源位於容器根目錄下的任意適當
 - 依新舊來源檔案位置重寫 URL，保留 query、fragment、外部 URL 與 data URL。
 - 重寫 OPF／NCX／XHTML／SVG／CSS／SMIL 的已支援引用，以及 META-INF/encryption.xml 中以容器根目錄為基準的 CipherReference URI。字型位元組與出版品識別碼不變。
 - 檔名衝突時使用流水號，不覆蓋同名或僅大小寫不同的資源。這是 Windows 的保護措施；OCF 路徑本身區分大小寫。
-- XML 格式錯誤、失效本機連結、數位簽章、腳本、base、srcset、跳脫 CSS URL 或無法讀取的文字資源，會阻止套用；不猜測其引用含義。
+- 不以書籍檢查結果作為歸檔門檻。遺失資源、失效錨點、重複 ID、缺少中繼資料等既有問題保留；來源移動時依新位置改寫相對 URL，維持它原本指向的位置，不猜修失效目標。
+- 既有失效連結的目標路徑也保留為已佔用名稱，避免搬入不相關的同名資源而意外改變其指向。
+- 數位簽章、動態腳本、無法解析的 XML、base、srcset、跳脫 CSS URL 等引用含義無法判定時，列出保留原因。因未知引用可能指向其他資源，此次資源連同依賴維持原位，不先要求修書、也不嘗試猜測搬移。無法找到 OPF 或工作檔讀寫失敗仍會回報操作錯誤。
 - 先預演，再寫入全新工作副本；成功建立整理前 EPUB 備份後才切換編輯狀態。原 EPUB 檔案只有在使用者儲存時才更新。
 
 備份位於 EXE 旁的 `EbookCodeData/backups`，可在同一本書的「書籍 → 變更前備份與還原」還原，或日後直接開啟備份 EPUB。還原會取代目前工作副本的內容。

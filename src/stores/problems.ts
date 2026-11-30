@@ -3,11 +3,10 @@ import { defineStore } from 'pinia'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useEPUB } from './epub'
 import { changed } from '@/invoke'
-import { pending_writes } from '@/editor/pending-writes'
+import { syncWorkCopy } from '../editor/sync-work-copy'
 import { checkBook } from '@/utils/book-check'
 import type { BookFiles, BookProblem } from '@/utils/book-check'
 import { get_editor } from '@/editor'
-import { dirty_meta } from '@/composables/dirty_meta'
 
 export const useProblems = defineStore('problems', () => {
     const epub = useEPUB()
@@ -43,16 +42,7 @@ export const useProblems = defineStore('problems', () => {
         const dir = epub.dir
         try {
 
-            // Apply authored edits to the cache only; never save the EPUB or repair its contents.
-            await pending_writes.flush()
-            if (epub.meta_is_dirty) {
-                Object.assign(epub.metadata, dirty_meta.value)
-                await epub.save_meta()
-                epub.meta_is_dirty = false
-            }
-            if (epub.opf_is_dirty) {
-                await epub.save_opf()
-            }
+            await syncWorkCopy(epub)
             const startRevision = changed.revision
             let results: BookProblem[]
             if (full === true) {

@@ -69,9 +69,23 @@ describe('EPUB resource archiving', () => {
         expect(text).toContain('https://example.org/a')
         expect(text).toContain('data:image/png;base64,AA==')
     })
-    it('refuses unsupported base URLs, signatures and scripted content before moving anything', () => {
+    it('leaves unsupported references untouched and explains why instead of requiring a book check', () => {
         for (const extra of [{ 'OPS/a.xhtml': '<html xml:base="somewhere/"><body/></html>' }, { 'META-INF/signatures.xml': '<signatures/>' }, { 'OPS/app.js': 'fetch("pic.png")' }]) {
-            expect(() => planArchive({ ...fixture(), ...extra })).toThrow()
+            const files = { ...fixture(), ...extra }
+            const plan = planArchive(files)
+            expect(plan.moves).toEqual([])
+            expect(plan.texts).toEqual({})
+            expect(plan.files).toEqual(files)
+            expect(plan.skipped?.length).toBeGreaterThan(0)
         }
+    })
+    it('preserves malformed links and does not assign a moved resource to an already broken target', () => {
+        const files = fixture()
+        files['OPS/nav.xhtml'] = '<html><body><a href="Images/pic.png">原本就不存在</a><a href="%ZZ">錯誤編碼</a></body></html>'
+        const plan = planArchive(files)
+        expect(plan.moves.find(m => m.from === 'OPS/pic.png')?.to).toBe('OPS/Images/pic_2.png')
+        expect(plan.texts['OPS/nav.xhtml']).toBeUndefined()
+        expect(plan.files['OPS/nav.xhtml']).toBe(files['OPS/nav.xhtml'])
+        expect(plan.files['OPS/Images/pic.png']).toBeUndefined()
     })
 })

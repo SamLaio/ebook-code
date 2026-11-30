@@ -12,13 +12,17 @@ const archive = useArchive()
         <template v-if="archive.mode === 'archive'">
           <p>依資源類型整理至 OPF 所在目錄下的 Text、Styles、Images、Fonts、Audio、Video 與 Overlays。</p>
           <p>資料夾名稱是本工具的慣例，EPUB 規格並未強制。套用時同步更新相對連結，保留 ID、錨點、正文與閱讀順序。</p>
+          <p>歸檔不要求先通過書籍檢查；既有遺失資源、失效錨點與其他內容問題保留，不會自動修復或刪除。</p>
         </template>
         <p v-else>只修正可確認的路徑大小寫、EPUB 3 修改時間及唯一導覽文件標記。遺失檔案、不明錨點、重複 ID 與有歧義的問題保留手動處理。</p>
         <p>先備份再建立新的工作副本，原 EPUB 需另按儲存才會更新。</p>
         <p v-if="archive.error" role="alert">{{ archive.error }}</p>
         <p v-if="archive.stale && archive.plan" role="status">內容已變更，請重新預覽。</p>
         <p v-if="archive.busy" role="status">正在處理…</p>
-        <p v-else-if="archive.plan && !archive.hasChanges">{{ archive.mode === 'repair' ? '目前沒有可安全自動修復的項目，請由問題面板定位其他問題。' : '資源已整理完成，沒有需要搬移的檔案。' }}</p>
+        <p v-else-if="archive.plan && !archive.hasChanges">{{ archive.mode === 'repair' ? '目前沒有可安全自動修復的項目，請由問題面板定位其他問題。' : archive.plan.skipped?.length ? '本次沒有可安全搬移的資源，原內容維持不變。' : '資源已整理完成，沒有需要搬移的檔案。' }}</p>
+        <ul v-if="archive.mode === 'archive' && archive.plan?.skipped?.length" class="archive-skipped">
+          <li v-for="item in archive.plan.skipped" :key="item.path">保留原位：{{ item.path }} · {{ item.reason }}</li>
+        </ul>
         <div v-if="archive.mode === 'repair' && archive.repairs.length" class="archive-moves">
           <details v-for="change in archive.repairs" :key="change.path" open class="repair-diff">
             <summary>{{ change.path }}：{{ change.description }}</summary>

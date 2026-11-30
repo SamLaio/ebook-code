@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { invoke } from '@tauri-apps/api/core'
 import { useEPUB } from './epub'
 import { useProblems } from './problems'
+import { syncWorkCopy } from '../editor/sync-work-copy'
 import { changed, invoke_open_epub, mark_changed } from '@/invoke'
 import { planArchive } from '@/utils/archive'
 import type { ArchivePlan } from '@/utils/archive'
@@ -46,8 +47,7 @@ export const useArchive = defineStore('archive', () => {
         mode.value = operation
         repairs.value = []
         try {
-            await problems.check()
-            if (problems.error) throw new Error(problems.error)
+            await syncWorkCopy(epub)
             const startDir = epub.dir
             const startRevision = changed.revision
             const files = await invoke<BookFiles>('book_snapshot', { dir: startDir })
@@ -55,13 +55,12 @@ export const useArchive = defineStore('archive', () => {
             const repair = operation === 'repair' ? planRepair(files) : undefined
             const next = repair ?? planArchive(files)
             repairs.value = repair?.changes ?? []
-            const before = checkBook(files)
-            const after = checkBook(next.files)
-            if (operation === 'archive' && before.some(p => ['xml-invalid', 'link-missing', 'fragment-missing', 'resource-missing', 'container-rootfile'].includes(p.code))) {
-                throw new Error('請先修正問題面板中的 XML、遺失資源與失效連結，再進行自動歸檔。')
-            }
-            if (after.filter(p => p.severity === 'error').length > before.filter(p => p.severity === 'error').length) {
-                throw new Error('變更預演產生新的規格錯誤，已停止套用。')
+            if (operation === 'repair') {
+                const before = checkBook(files)
+                const after = checkBook(next.files)
+                if (after.filter(p => p.severity === 'error').length > before.filter(p => p.severity === 'error').length) {
+                    throw new Error('修復預演產生新的規格錯誤，已停止套用。')
+                }
             }
             plan.value = next
             expected.value = files
@@ -97,7 +96,7 @@ export const useArchive = defineStore('archive', () => {
         }
         catch (reason) { error.value = `${String(reason)}${backup.value ? `；整理前備份：${backup.value}` : ''}` }
         finally { epub.is_working = false; busy.value = false }
-        if (!error.value) await problems.check()
+        if (!error.value && mode.value === 'repair') await problems.check()
     }
 
     async function restore() {
@@ -118,7 +117,7 @@ export const useArchive = defineStore('archive', () => {
         }
         catch (reason) { error.value = `還原失敗：${String(reason)}` }
         finally { epub.is_working = false; busy.value = false }
-        if (!error.value) await problems.check()
+        if (!error.value && mode.value === 'repair') await problems.check()
     }
 
     return { visible, busy, error, plan, stale, backup, mode, repairs, hasChanges, preview, previewRepair, refreshPreview, apply, restore }

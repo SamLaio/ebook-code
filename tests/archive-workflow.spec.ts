@@ -1,0 +1,67 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { reactive } from 'vue'
+
+const mocks = vi.hoisted(() => ({ invoke: vi.fn(), flush: vi.fn(), check: vi.fn(), parse: vi.fn(), close: vi.fn() }))
+const book = reactive({ editable: true, dir: 'one', save_path: 'original.epub', is_working: false, is_saving: false, meta_is_dirty: false, opf_is_dirty: false, metadata: [], save_meta: vi.fn(), save_opf: vi.fn(), close_epub: mocks.close, parse: mocks.parse })
+const changed = reactive({ revision: 0, dirty: false })
+vi.mock('../src/stores/epub', () => ({ useEPUB: () => book }))
+vi.mock('../src/stores/problems', () => ({ useProblems: () => ({ check: mocks.check, error: '既有檢查錯誤' }) }))
+vi.mock('@/invoke', () => ({ changed, mark_changed: () => { changed.revision++; changed.dirty = true }, invoke_open_epub: vi.fn() }))
+vi.mock('@/editor/pending-writes', () => ({ pending_writes: { flush: mocks.flush } }))
+vi.mock('@/composables/dirty_meta', () => ({ dirty_meta: { value: [] } }))
+vi.mock('@/utils/archive', async() => import('../src/utils/archive'))
+vi.mock('@/utils/book-check', async() => import('../src/utils/book-check'))
+vi.mock('@/utils/book-repair', async() => import('../src/utils/book-repair'))
+vi.mock('@tauri-apps/api/core', () => ({ invoke: mocks.invoke }))
+const { useArchive } = await import('../src/stores/archive')
+
+const files = {
+    mimetype: 'application/epub+zip',
+    'META-INF/container.xml': '<container><rootfile full-path="OPS/book.opf"/></container>',
+    'OPS/book.opf': '<package version="2.0"><manifest><item id="c" href="a.xhtml" media-type="application/xhtml+xml"/><item id="missing" href="lost.png" media-type="image/png"/></manifest><spine><itemref idref="c"/></spine></package>',
+    'OPS/a.xhtml': '<html><body><p id="duplicate">甲</p><p id="duplicate">乙</p><a href="a.xhtml#unknown">失效錨點</a><img src="lost.png"/></body></html>',
+}
+
+beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+    book.dir = 'one'
+    book.save_path = 'original.epub'
+    book.is_working = false
+    changed.revision = 0
+    changed.dirty = false
+    mocks.flush.mockResolvedValue(undefined)
+    mocks.invoke.mockImplementation(async(command: string) => command === 'book_snapshot' ? files : { content: {}, backup: 'before.epub' })
+})
+
+describe('archiving independently of book validation', () => {
+    it('previews and applies valid resource moves despite missing resources, anchors and duplicate IDs', async() => {
+        const store = useArchive()
+        await store.preview()
+        expect(store.error).toBe('')
+        expect(store.plan?.moves).toContainEqual({ from: 'OPS/a.xhtml', to: 'OPS/Text/a.xhtml' })
+        expect(store.plan?.texts['OPS/Text/a.xhtml']).toContain('href="a.xhtml#unknown"')
+        expect(store.plan?.texts['OPS/Text/a.xhtml']).toContain('src="../lost.png"')
+        expect(mocks.check).not.toHaveBeenCalled()
+        expect(mocks.flush).toHaveBeenCalled()
+        vi.stubGlobal('document', { activeElement: null })
+        vi.stubGlobal('HTMLElement', class {})
+        await store.apply()
+        expect(store.backup).toBe('before.epub')
+        expect(mocks.check).not.toHaveBeenCalled()
+        expect(book.save_path).toBe('original.epub')
+        expect(changed.dirty).toBe(true)
+        vi.unstubAllGlobals()
+    })
+    it('reports already organized resources without requiring a check', async() => {
+        const organized = { ...files, 'OPS/book.opf': files['OPS/book.opf'].replace('href="a.xhtml"', 'href="Text/a.xhtml"'), 'OPS/Text/a.xhtml': files['OPS/a.xhtml'] }
+        delete (organized as Record<string, unknown>)['OPS/a.xhtml']
+        mocks.invoke.mockResolvedValue(organized)
+        const store = useArchive()
+        await store.preview()
+        expect(store.error).toBe('')
+        expect(store.hasChanges).toBe(false)
+        expect(mocks.check).not.toHaveBeenCalled()
+    })
+})
