@@ -12,7 +12,7 @@ pub struct ResourceMove {
     to: String,
 }
 
-fn safe_path(path: &str) -> Result<(), String> {
+pub(crate) fn safe_path(path: &str) -> Result<(), String> {
     if path.is_empty()
         || path
             .split('/')

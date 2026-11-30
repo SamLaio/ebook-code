@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Window } from '@tauri-apps/api/window'
-import { ask, message, open, save } from '@tauri-apps/plugin-dialog'
+import { message, open, save } from '@tauri-apps/plugin-dialog'
 import { TauriEvent, listen } from '@tauri-apps/api/event'
 import { getVersion } from '@tauri-apps/api/app'
 import { str_random } from '@taiyuuki/utils'
@@ -24,6 +24,8 @@ import { useProblems } from '@/stores/problems'
 import { useArchive } from '@/stores/archive'
 import { createEpubDropHandler, createEpubOpener } from '@/utils/open-epub'
 import { listenEpubDrop } from '@/utils/native-drop'
+import { confirmUnsaved, registerBookSaver } from '@/composables/unsaved'
+import { resourceDialog, showResourceDialog } from '@/composables/resource-dialog'
 
 const problems = useProblems()
 const archive = useArchive()
@@ -56,7 +58,7 @@ const drop_hover = ref(false)
 const open_path = createEpubOpener({
     isDirty: () => changed.dirty || epub.editable && !epub.save_path,
     isBusy: () => epub.is_working || epub.is_saving || archive.busy,
-    confirm: () => ask('目前書籍尚未儲存，是否放棄目前內容並開啟另一個 EPUB？', { title: '尚未儲存', okLabel: '放棄目前內容並開啟', cancelLabel: '取消' }),
+    confirm: confirmUnsaved,
     open: path => epub.open_epub(path),
     opened: () => { changed.dirty = false; router.replace({ path: '/' }) },
     busy: () => notif_negative('目前檔案尚未處理完畢，請稍後再試。'),
@@ -104,19 +106,7 @@ async function open_epub_file() {
 }
 
 async function create_epub(version: number) {
-    if (changed.dirty) {
-        const conf = await ask('目前檔案尚未儲存，是否繼續？', {
-            title: '確認',
-            okLabel: '是',
-            cancelLabel: '否',
-        })
-        if (conf) {
-            changed.dirty = false
-        }
-        else {
-            return
-        }
-    }
+    if ((changed.dirty || epub.editable && !epub.save_path) && !await confirmUnsaved()) return
     const payload = await invoke_create_epub(version)
     router.replace({ path: '/' })
     if (epub.dir !== '') {
@@ -125,9 +115,10 @@ async function create_epub(version: number) {
     epub.parse(payload)
 }
 
-async function save_epub() {
+registerBookSaver(save_epub)
+async function save_epub(): Promise<boolean> {
     if (epub.dir === '') {
-        return
+        return false
     }
     if (epub.save_path === '') {
         return save_epub_to()
@@ -135,21 +126,21 @@ async function save_epub() {
     else if (epub.is_working || epub.is_saving) {
         notif_negative('目前檔案尚未處理完畢，請稍後再試。')
   
-        return
+        return false
     }
     else {
-        await save_to_path(epub.save_path)
+        return save_to_path(epub.save_path)
     }
 }
 
-async function save_epub_to() {
+async function save_epub_to(): Promise<boolean> {
     if (epub.dir === '') {
-        return
+        return false
     }
     if (epub.is_working || epub.is_saving) {
         notif_negative('目前檔案尚未處理完畢，請稍後再試。')
 
-        return
+        return false
     }
     const path = await save({
         filters: [
@@ -163,11 +154,13 @@ async function save_epub_to() {
     })
 
     if (path) {
-        await save_to_path(path)
+        return save_to_path(path)
     }
+
+    return false
 }
 
-async function save_to_path(path: string) {
+async function save_to_path(path: string): Promise<boolean> {
     epub.is_saving = true
     try {
         await pending_writes.flush()
@@ -183,29 +176,21 @@ async function save_to_path(path: string) {
         epub.save_path = path
         recent.add(path)
         notif_positive('檔案已儲存')
+
+        return !changed.dirty
     }
     catch (error) {
         changed.dirty = true
         notif_negative(`儲存失敗：${String(error)}`)
+
+        return false
     }
     finally {
         epub.is_saving = false
     }
 }
 async function close_epub() {
-    if (changed.dirty) {
-        const conf = await ask('目前檔案尚未儲存，是否繼續？', {
-            title: '確認',
-            okLabel: '是',
-            cancelLabel: '否',
-        })
-        if (conf) {
-            changed.dirty = false
-        }
-        else {
-            return
-        }
-    }
+    if ((changed.dirty || epub.editable && !epub.save_path) && !await confirmUnsaved()) return
     epub.clean_tree()
     await epub.close_epub()
     router.replace({ path: '/' })
@@ -241,11 +226,11 @@ function about() {
     })
 }
 
-const show_insert_file = ref(false)
+const show_insert_file = computed({ get: () => resourceDialog.visible, set: value => { resourceDialog.visible = value } })
 
 // 插入
 function insert_file() {
-    show_insert_file.value = true
+    showResourceDialog()
 }
 
 function insert_split_marker() {
@@ -426,6 +411,7 @@ async function split_at_marker() {
 }
 
 defineExpose({
+    open_path,
     open_epub_file,
     create_epub,
     save_epub,
@@ -441,7 +427,13 @@ defineExpose({
 </script>
 
 <template>
-  <div v-if="drop_hover" class="epub-drop-overlay" role="status">放開以開啟 EPUB</div>
+  <div
+    v-if="drop_hover"
+    class="epub-drop-overlay"
+    role="status"
+  >
+    放開以開啟 EPUB
+  </div>
   <div
     data-tauri-drag-region
     class="titlebar"
@@ -659,17 +651,27 @@ defineExpose({
             v-close-popup
             :disable="!epub.editable || problems.running"
             clickable
-          @click="problems.checkFull"
+            @click="problems.checkFull"
           >
             <q-item-section>檢查書籍</q-item-section>
             <q-item-section side>
               F7
             </q-item-section>
           </q-item>
-          <q-item v-close-popup :disable="!epub.editable || archive.busy" clickable @click="archive.preview">
+          <q-item
+            v-close-popup
+            :disable="!epub.editable || archive.busy"
+            clickable
+            @click="archive.preview"
+          >
             <q-item-section>自動歸檔資源…</q-item-section>
           </q-item>
-          <q-item v-close-popup :disable="!archive.backup || archive.busy" clickable @click="archive.visible = true">
+          <q-item
+            v-close-popup
+            :disable="!archive.backup || archive.busy"
+            clickable
+            @click="archive.visible = true"
+          >
             <q-item-section>變更前備份與還原…</q-item-section>
           </q-item>
           <q-item

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import TitleBar from '@/components/TitleBar.vue'
 import { useCompRef } from '@/composables/useComp'
 import { contents_setting } from '@/composables/contents_setting'
@@ -7,17 +8,33 @@ import { DISPLAY } from '@/static'
 import { useEPUB } from '@/stores/epub'
 import { check_update } from '@/notif/update'
 import { useOption } from '@/stores/option'
-import { useRecent } from '@/stores/recent'
 import { useTheme } from '@/stores/theme'
 import { useProblems } from '@/stores/problems'
+import { changed } from '@/invoke'
+import { answerUnsaved, confirmUnsaved, unsavedVisible } from '@/composables/unsaved'
 
 const titlebar = useCompRef(TitleBar)
 const epub = useEPUB()
 const option = useOption()
-const recent = useRecent()
 const theme = useTheme()
 const problems = useProblems()
-const router = useRouter()
+let unlistenClose: (()=> void) | undefined
+onMounted(async() => {
+    const window = getCurrentWindow()
+    unlistenClose = await window.onCloseRequested(async event => {
+        event.preventDefault()
+        if (unsavedVisible.value) {
+            answerUnsaved('cancel')
+
+            return
+        }
+        if (epub.is_saving || epub.is_working) return
+        if ((changed.dirty || epub.editable && !epub.save_path) && !await confirmUnsaved()) return
+        await epub.close_epub()
+        await window.destroy()
+    })
+})
+onBeforeUnmount(() => unlistenClose?.())
 
 onBeforeMount(() => {
     document.documentElement.classList.add('monaco-component')
@@ -108,19 +125,13 @@ function split_at_cursor() {
 }
 
 async function open_recent(path: string) {
-    await epub.open_epub(path)
-    router.replace({ path: '/' })
-    if (!recent.list.find(item => item === path)) {
-        recent.list.push(path)
-        if (recent.list.length > 5) {
-            recent.list.shift()
-        }
-    }
+    await titlebar.value.open_path(path)
 }
 </script>
 
 <template>
   <q-layout>
+    <SaveChangesDialog />
     <q-inner-loading
       :showing="epub.is_working"
       :dark="theme.dark"

@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import Draggable from 'vuedraggable'
-import { ask, open } from '@tauri-apps/plugin-dialog'
+import { ask } from '@tauri-apps/plugin-dialog'
 import { QInput } from 'quasar'
 import { arr_remove } from '@taiyuuki/utils'
 import type { FileNode, Moved, TreeProps } from './types'
+import type { ResourceKind } from '@/utils/resource-import'
+import { showResourceDialog } from '@/composables/resource-dialog'
 import { useEPUB } from '@/stores/epub'
 import { useTheme } from '@/stores/theme'
-import { basename, filename, mimetype, relative } from '@/utils/path'
-import { is_audio, is_font, is_html, is_image, is_scripts, is_style, is_video } from '@/utils/is'
+import { basename, filename, relative } from '@/utils/path'
+import { is_html } from '@/utils/is'
 import { notif_negative, notif_warning } from '@/notif'
 import { invoke_rename_file } from '@/invoke'
 import { TREE } from '@/static'
@@ -32,149 +34,9 @@ function toggle(node: FileNode) {
     epub.open(node)
 }
 
-async function add_file(node: FileNode) {
-    let extensions = []
-    let name = '全部'
-    if (node.name === 'Text' || node.type === 'html') {
-        extensions = ['xhtml', 'html', 'htm']
-        name = 'HTML'
-    }
-    else if (node.name === 'Styles' || node.type === 'style') {
-        extensions = ['css']
-        name = 'CSS'
-    }
-    else if (node.name === 'Images' || node.type === 'image') {
-        extensions = ['jpg', 'png', 'svg', 'webp', 'avif', 'gif', 'ico', 'bmp', 'tif', 'tiff', 'svgz']
-        name = '圖片'
-    }
-    else if (node.name === 'Audio' || node.type === 'audio') {
-        extensions = ['mp3', 'wav', 'ogg', 'flac', 'aac', 'wma', 'ape']
-        name = '音訊'
-    }
-    else if (node.name === 'Video' || node.type === 'video') {
-        extensions = ['mp4', 'webm', 'mkv', 'mpg', 'mpeg', 'm4v', 'mov', 'wmv', 'avi', '3gp', '3g2']
-        name = '視訊'
-    }
-    else if (node.name === 'Fonts' || node.type === 'font') {
-        extensions = ['ttf', 'otf', 'woff', 'woff2']
-        name = '字型'
-    }
-    else if (node.name === 'Scripts' || node.type === 'js') {
-        extensions = ['js']
-        name = '指令碼'
-    }
-    else {
-        extensions = ['*']
-        name = '全部'
-    }
-    const files = await open({
-        multiple: true,
-        filters: [{
-            name,
-            extensions,
-        }],
-    })
-
-    if (files) {
-        for await (const file of files) {
-            const manifest_id = file.name!
-            const _name = manifest_id.toLowerCase()
-            const media_type = mimetype(manifest_id)
-            let has = false
-            let asset_path = ''
-            if (is_image(_name)) {
-                asset_path = epub.image_path
-                const file = epub.manifest_path + asset_path + manifest_id
-                const node = epub.flat_nodes[file]
-                if (node) {
-                    has = true
-                }
-                else {
-                    epub.add_image(file)
-                }
-            }
-            else if (is_font(_name)) {
-                asset_path = epub.font_path
-                const file = epub.manifest_path + asset_path + manifest_id
-                const node = epub.flat_nodes[file]
-                if (node) {
-                    has = true
-                }
-                else {
-                    epub.add_font(file)
-                }
-            }
-            else if (is_style(_name)) {
-                asset_path = epub.style_path
-                const file = epub.manifest_path + asset_path + manifest_id
-                const node = epub.flat_nodes[file]
-                if (node) {
-                    has = true
-                }
-                else {
-                    epub.add_css(file)
-                }
-            }
-            else if (is_html(_name)) {
-                asset_path = epub.text_path
-                const file = epub.manifest_path + asset_path + manifest_id
-                const node = epub.flat_nodes[file]
-                if (node) {
-                    has = true
-                }
-                else {
-                    epub.add_html(file)
-                }
-            }
-            else if (is_audio(_name)) {
-                asset_path = epub.audio_path
-                const file = epub.manifest_path + asset_path + manifest_id
-                const node = epub.flat_nodes[file]
-                if (node) {
-                    has = true
-                }
-                else {
-                    epub.add_audio(file)
-                }
-            }
-            else if (is_video(_name)) {
-                asset_path = epub.video_path
-                const file = epub.manifest_path + asset_path + manifest_id
-                const node = epub.flat_nodes[file]
-                if (node) {
-                    has = true
-                }
-                else {
-                    epub.add_video(file)
-                }
-            }
-            else if (is_scripts(_name)) {
-                asset_path = epub.script_path
-                const file = epub.manifest_path + asset_path + manifest_id
-                const node = epub.flat_nodes[file]
-                if (node) {
-                    has = true
-                }
-                else {
-                    epub.add_js(file)
-                }
-
-            }
-            else {
-                asset_path = epub.other_path
-                const file = epub.manifest_path + asset_path + manifest_id
-                const node = epub.flat_nodes[file]
-                if (node) {
-                    has = true
-                }
-                else {
-                    epub.add_other(file)
-                }
-            }
-            epub.add_file(file.path, manifest_id, asset_path + manifest_id, media_type, has)
-        }
-        epub.save_opf()
-    }
+function add_file(node: FileNode) {
+    const kinds: Record<string, ResourceKind> = { text: 'html', html: 'html', styles: 'style', images: 'image', fonts: 'font', scripts: 'js', style: 'style', image: 'image', font: 'font', js: 'js', audio: 'audio', video: 'video', other: 'other' }
+    showResourceDialog(kinds[node.type === 'folder' ? node.id : node.type ?? ''] ?? 'other')
 }
 
 async function remove_file(node: FileNode) {

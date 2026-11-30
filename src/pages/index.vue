@@ -1,13 +1,10 @@
 <script setup lang="ts">
 import Draggable from 'vuedraggable'
-import { getCurrentWindow } from '@tauri-apps/api/window'
-import { ask } from '@tauri-apps/plugin-dialog'
 import { arr_remove } from '@taiyuuki/utils'
 import type { FileNode } from '@/components/types'
 import { DISPLAY } from '@/static'
 import { useTheme } from '@/stores/theme'
 import { useEPUB } from '@/stores/epub'
-import { changed } from '@/invoke'
 import { useActivity } from '@/composables/useActivity'
 import { usePreview } from '@/stores/preview'
 import ProblemsPanel from '@/components/ProblemsPanel.vue'
@@ -16,7 +13,6 @@ import AutoArchive from '@/components/AutoArchive.vue'
 const preview = usePreview()
 const theme = useTheme()
 const epub = useEPUB()
-const app_window = getCurrentWindow()
 const activity_node = useActivity()
 
 const sidebar_width = ref(250)
@@ -52,27 +48,6 @@ function scroll_ytx(e: WheelEvent) {
         scroll_el.scrollLeft += e.deltaY
     }
 }
-
-app_window.onCloseRequested(async event => {
-    event.preventDefault()
-    if (epub.is_saving || epub.is_working) {
-        return
-    }
-    if (changed.dirty) {
-        const conf = await ask('目前檔案尚未儲存，是否繼續？', {
-            title: '確認',
-            okLabel: '是',
-            cancelLabel: '否',
-        })
-        if (conf) {
-            changed.dirty = false
-        }
-        else {
-            return
-        }
-    }
-    await epub.close_epub().finally(() => app_window.destroy())
-})
 </script>
 
 <template>

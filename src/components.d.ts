@@ -30,6 +30,7 @@ declare module 'vue' {
     ReplaceResult: typeof import('./components/ReplaceResult.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SaveChangesDialog: typeof import('./components/SaveChangesDialog.vue')['default']
     SemanticSet: typeof import('./components/SemanticSet.vue')['default']
     StatusBar: typeof import('./components/StatusBar.vue')['default']
     StyleLink: typeof import('./components/StyleLink.vue')['default']

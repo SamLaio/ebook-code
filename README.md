@@ -186,3 +186,12 @@ pnpm tauri signer generate -w ./~/.tauri/myapp.key
 然后将myapp.key.pub的文件内容写入src-tauri/tauriconf.json中的`plugin.updater.pubkey`字段。
 
 最后运行`pnpm tauri:build`打包。
+
+
+## 外部資源加入與未儲存提示
+
+「新增檔案」可瀏覽外部檔案並複選加入，支援圖片、UTF-8 XHTML、CSS、字型、音訊、視訊、指令碼及其他支援格式。加入時建立備份與新工作副本，更新 OPF manifest；XHTML 加到閱讀順序末尾。同名資源自動加編號，不覆寫。原 EPUB 另按儲存才更新。媒體加入書籍與插入編輯游標為獨立操作。
+
+依 EPUB 2／3 區分 MIME 與核心格式；非核心格式需選既有 XHTML 替代資源。EPUB 3 視訊依 exempt resources 處理，播放相容性仍依閱讀器。XHTML 引用的 CSS、圖片與字型須另外加入，工具不會自動搬入整個外部網站或改寫其相依路徑。
+
+切換、新建、關閉書籍或程式時，未儲存內容先詢問「是否儲存目前的變更？」：Y 儲存後繼續、N 不儲存後繼續、取消／Esc 返回編輯。取消另存新檔或儲存失敗時，也保留目前書籍。

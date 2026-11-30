@@ -14,6 +14,7 @@ mod clean;
 mod command;
 mod contents;
 mod converter;
+mod resource_import;
 mod copy;
 mod epubcheck;
 mod font_subset;
@@ -182,6 +183,7 @@ pub fn run() {
             converter::preview_conversion,
             converter::apply_conversion,
             converter::discard_conversion,
+            resource_import::import_resources,
             command::open_epub_on_setup,
             command::open_epub,
             command::create,

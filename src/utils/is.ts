@@ -1,5 +1,7 @@
 
 function is_text(name: string) {
+    name = name.toLowerCase()
+
     return name.endsWith('.html') 
         || name.endsWith('.xhtml')
         || name.endsWith('.css')
@@ -14,6 +16,8 @@ function is_text(name: string) {
 }
 
 function is_image(name: string) {
+    name = name.toLowerCase()
+
     return name.endsWith('.png') 
         || name.endsWith('.jpg') 
         || name.endsWith('.jpeg') 
@@ -24,9 +28,12 @@ function is_image(name: string) {
         || name.endsWith('.avif')
         || name.endsWith('.tif')
         || name.endsWith('.tiff')
+        || name.endsWith('.bmp')
 }
 
 function is_font(name: string) {
+    name = name.toLowerCase()
+
     return name.endsWith('.ttf')
         || name.endsWith('.otf')
         || name.endsWith('.woff')
@@ -34,28 +41,46 @@ function is_font(name: string) {
 }
 
 function is_html(name: string) {
+    name = name.toLowerCase()
+
     return name.endsWith('.xhtml')
         || name.endsWith('.html')
         || name.endsWith('.htm')
 }
 
 function is_audio(name: string) {
+    name = name.toLowerCase()
+
     return name.endsWith('.mp3')
         || name.endsWith('.wav')
         || name.endsWith('.ogg')
+        || name.endsWith('.m4a')
+        || name.endsWith('.opus')
+        || name.endsWith('.aac')
+        || name.endsWith('.flac')
 }
 
 function is_video(name: string) {
+    name = name.toLowerCase()
+
     return name.endsWith('.mp4')
         || name.endsWith('.mkv')
         || name.endsWith('.webm')
+        || name.endsWith('.m4v')
+        || name.endsWith('.ogv')
+        || name.endsWith('.mov')
+        || name.endsWith('.avi')
 }
 
 function is_style(name: string) {
+    name = name.toLowerCase()
+
     return name.endsWith('.css')
 }
 
 function is_scripts(name: string) {
+    name = name.toLowerCase()
+
     return name.endsWith('.js')
 }
 

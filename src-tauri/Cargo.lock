@@ -944,6 +944,7 @@ dependencies = [
  "grep",
  "lazy_static",
  "mkwebfont_hb-subset",
+ "quick-xml",
  "rand 0.8.5",
  "serde",
  "serde_json",

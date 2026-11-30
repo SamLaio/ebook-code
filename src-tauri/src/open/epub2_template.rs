@@ -18,7 +18,7 @@ pub const NCX: &str = r#"<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE ncx PUBLIC "-//NISO//DTD ncx 2005-1//EN" "http://www.daisy.org/z3986/2005/ncx-2005-1.dtd">
 <ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
     <head>
-        <meta name="dtb:uid" content="urn:{uuid}" />
+        <meta name="dtb:uid" content="urn:uuid:{uuid}" />
         <meta name="dtb:depth" content="0" />
         <meta name="dtb:totalPageCount" content="0" />
         <meta name="dtb:maxPageNumber" content="0" />
@@ -34,3 +34,14 @@ pub const NCX: &str = r#"<?xml version="1.0" encoding="utf-8"?>
 </navMap>
 </ncx>
 "#;
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn ncx_uid_matches_package_identifier() {
+        let opf=super::OPF.replace("{uuid}","test-id");
+        let ncx=super::NCX.replace("{uuid}","test-id");
+        let identifier=opf.split("id=\"BookId\">").nth(1).unwrap().split('<').next().unwrap();
+        assert!(ncx.contains(&format!("content=\"{identifier}\"")));
+    }
+}
