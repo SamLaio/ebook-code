@@ -35,7 +35,7 @@ const sandbox = {
             async writefile(manifest_id: string, data: string) {
                 const id = epub.get_id(manifest_id)
                 if (id) {
-                    return invoke_write_text(id, epub.dir, data)
+                    return invoke_write_text(epub.dir, id, data)
                 }
             },
             get_spine_ppd() {

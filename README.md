@@ -2,6 +2,41 @@
 
 EPUB文档编辑器，目前正在开发中。
 
+## v0.6.3.1 免安裝版
+
+這次修正儲存前尚未寫入的編輯內容、空白內容無法寫入、並行請求互相覆蓋，
+以及儲存失敗後未儲存標記消失、介面卡在儲存中等問題。
+EPUB 會先完整寫入同目錄暫存檔，成功後才替換原檔；`mimetype` 固定為第一個、不壓縮的 ZIP 項目。
+
+介面方向延續 VS Code：檔案總管、編輯分頁、快捷鍵與可靠的未儲存狀態。
+
+使用 pnpm 9 安裝依賴後，在 Windows 上執行（建置端需 Rust 與 MSVC 建置工具）：
+
+```powershell
+npx pnpm@9.15.9 install --frozen-lockfile
+npm run tauri:portable
+```
+
+輸出為 `src-tauri/target/release/eb-code.exe`，可單獨複製及重新命名，免製作安裝包、免更新簽章金鑰。
+執行端需有 WebView2 Runtime，並將程式放在有寫入權限的資料夾。
+程式依 EXE 所在位置建立資料夾，不依賴啟動時的工作目錄：
+
+```text
+EbookCode-v0.6.3.1.exe
+EbookCodeData/
+  .EBCode/cache/       # 解壓與編輯中的書籍快取
+  webview/            # WebView2 資料、主題、偏好設定與最近開啟紀錄
+  window-state.json   # 視窗位置與大小
+```
+
+移動程式時一併帶走 `EbookCodeData` 即可保留設定。舊使用者目錄的 `.EBCode` 不會被搬移或刪除。
+內部套件版本使用合法的 SemVer `0.6.3+1`，關於視窗與發行檔名顯示 `v0.6.3.1`。
+
+安裝包／更新簽章金鑰放在專案的 `~/.tauri/myapp.key`，密碼檔為同目錄的 `password.key`；
+私鑰與密碼檔已由 `.gitignore` 排除。`myapp.key.pub` 是可公開的驗證公鑰。
+
+驗證指令：`npm test -- --run`、`cargo test --locked --lib --manifest-path src-tauri/Cargo.toml`。
+
 # Preview
 
 ![pre01](./res/pre01.jpg)

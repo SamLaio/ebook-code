@@ -1,33 +1,49 @@
 import type { InvokeArgs, InvokeOptions } from '@tauri-apps/api/core'
 import type { Event } from '@tauri-apps/api/event'
+import { reactive } from 'vue'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import type { Language } from '@/editor/shiki'
 import type { EpubContent, SearchResult } from '@/components/types'
 
-const changed = reactive({ dirty: false })
+const changed = reactive({ dirty: false, revision: 0 })
+
+function mark_changed() {
+    changed.dirty = true
+    changed.revision++
+}
 
 class InvokeRequest<Payload, Error = string> {
     resolve: (value: Payload | PromiseLike<Payload>)=> void
     reject: (reason?: Error)=> void
+    private ready: Promise<unknown>
+    private queue: Promise<unknown> = Promise.resolve()
 
     constructor(sucess_type: string, error_type: string) {
         this.resolve = () => {}
         this.reject = () => {}
-        listen(sucess_type, (event: Event<Payload>) => {
+        this.ready = Promise.all([listen(sucess_type, (event: Event<Payload>) => {
             this.resolve(event.payload)
-        })
+        }),
         listen(error_type, (event: Event<Error>) => {
             this.reject(event.payload)
-        })
+        })])
+        this.ready.catch(() => {})
     }
 
     invoke(type: string, args?: InvokeArgs, option?: InvokeOptions) {
-        return new Promise<Payload>((resolve, reject) => {
-            this.resolve = resolve
-            this.reject = reject   
-            invoke(type, args, option)
+        const request = this.queue.then(async() => {
+            await this.ready
+
+            return new Promise<Payload>((resolve, reject) => {
+                this.resolve = resolve
+                this.reject = reject
+                invoke(type, args, option).catch(reject)
+            })
         })
+        this.queue = request.catch(() => {})
+
+        return request
     }
 }
 
@@ -61,13 +77,17 @@ const invoke_create_epub = function() {
 
 // 保存EPUB
 const invoke_save_epub = function() {
-    type Payload = undefined
+    type Payload = string
     const ir = new InvokeRequest<Payload>('epub-saved', 'epub-save-error')
 
-    return function(input_dir: string, output_dir: string) {
-        changed.dirty = false
+    return async function(input_dir: string, output_dir: string) {
+        const revision = changed.revision
+        const result = await ir.invoke('save_epub', { saveOption: { input_dir, output_dir } })
+        if (changed.revision === revision) {
+            changed.dirty = false
+        }
 
-        return ir.invoke('save_epub', { saveOption: { input_dir, output_dir } })
+        return result
     }
 }()
 
@@ -88,9 +108,7 @@ const invoke_write_text = function() {
     const ir = new InvokeRequest<Payload>('text-written', 'text-write-error')
 
     return function(dir: string, path: string, content: string) {
-        if (!changed.dirty) {
-            changed.dirty = true
-        }
+        mark_changed()
 
         return ir.invoke('write_text', { textContents: { dir, path, content } })
     }
@@ -112,9 +130,7 @@ const invoke_copy_file = function() {
     const ir = new InvokeRequest<Payload>('file-copied', 'file-copy-error')
 
     return function(from: string, dir: string, id: string) {
-        if (!changed.dirty) {
-            changed.dirty = true
-        }
+        mark_changed()
 
         return ir.invoke('copy_file', { copyOption: { dir, from, to_id: id } })
     }
@@ -126,9 +142,7 @@ const invoke_remove_file = function() {
     const ir = new InvokeRequest<Payload>('file-removed', 'file-remove-error')
 
     return function(dir: string, id: string) {
-        if (!changed.dirty) {
-            changed.dirty = true
-        }
+        mark_changed()
 
         return ir.invoke('remove_file', { removeOption: { path: dir, id } })
     }
@@ -140,9 +154,7 @@ const invoke_rename_file = function() {
     const ir = new InvokeRequest<Payload>('file-renamed', 'file-rename-error')
 
     return function(dir: string, id: string, new_name: string) {
-        if (!changed.dirty) {
-            changed.dirty = true
-        }
+        mark_changed()
 
         return ir.invoke('rename_file', { renameOption: { path: dir, id, new_name } })
     }
@@ -192,9 +204,7 @@ const invoke_replace = function() {
     const ir = new InvokeRequest<Payload>('replaced', 'replace-error')
 
     return function(replace_option: RelaceOption) {
-        if (!changed.dirty) {
-            changed.dirty = true
-        }
+        mark_changed()
         const replaceOption = Object.assign({
             regex: false,
             case_sensitive: false, 
@@ -243,4 +253,5 @@ export {
     invoke_get_port,
     invoke_gen_contents,
     changed,
+    mark_changed,
 }

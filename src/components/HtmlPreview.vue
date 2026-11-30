@@ -53,6 +53,7 @@ function close_preview() {
   </TitleBanner>
   <iframe
     ref="$iframe"
+    sandbox="allow-same-origin"
     style="height: calc(100% - 55px); width: 100%; background-color: #fff;"
     :src="url"
   />

@@ -8,8 +8,8 @@ async function check_update(confirm = true) {
         return null
     })
     if (update) {
-        const [major, minor, patch] = (<string>update.version).split('.').map(n => Number(n))
-        const [cur_major, cur_minor, cur_patch] = (<string>update.currentVersion).split('.').map(n => Number(n))
+        const [major, minor, patch] = (<string>update.version).split('+')[0].split('.').map(n => Number(n))
+        const [cur_major, cur_minor, cur_patch] = (<string>update.currentVersion).split('+')[0].split('.').map(n => Number(n))
         if (cur_major < major 
             || cur_major === major && cur_minor < minor 
             || cur_major === major && cur_minor === minor && cur_patch < patch) {

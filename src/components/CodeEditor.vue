@@ -6,10 +6,11 @@ import { create_controller } from '@/editor'
 import { getLighter } from '@/editor/shiki'
 import { useTheme } from '@/stores/theme'
 import { useEPUB } from '@/stores/epub'
-import { invoke_write_text } from '@/invoke'
+import { invoke_write_text, mark_changed } from '@/invoke'
 import { check_xml } from '@/utils/xml'
 import { useActivity } from '@/composables/useActivity'
-import { SAVE_DELAY } from '@/static'
+import { pending_writes } from '@/editor/pending-writes'
+import { notif_negative } from '@/notif'
 import { usePreview } from '@/stores/preview'
 import { is_html, is_style } from '@/utils/is'
 
@@ -19,60 +20,52 @@ const epub = useEPUB()
 const editor = useElementRef()
 const monaco_controller = create_controller()
 const activity_node = useActivity()
-let timeout_id = 0
+let applying_code = false
 const preview = usePreview()
 
 monaco_controller.on_change_code(() => {
-    if (epub.is_toogle) {
-        epub.is_toogle = false
-
+    if (applying_code || !epub.dir || !epub.current.id) {
         return
     } 
     
-    if (timeout_id) {
-        clearTimeout(timeout_id)
-    }
-    
-    timeout_id = window.setTimeout(() => {
-        const code = monaco_controller.get_code()
-
-        if (code.trim() === '') {
+    const dir = epub.dir
+    const id = epub.current.id
+    const code = monaco_controller.get_code()
+    const is_navigation = activity_node.opened_node?.type === 'navigation'
+    mark_changed()
+    pending_writes.schedule(`${dir}/${id}`, async() => {
+        await invoke_write_text(dir, id, code)
+        if (epub.dir !== dir || epub.current.id !== id) {
             return
         }
-
-        if (epub.current.id.endsWith('.opf')) {
-      
-            if (!check_xml(code)) {
-                return
-            }
-
-            epub.reload_opf().then(() => {
-                epub.parse_metadata()
-            })
+        if (id.endsWith('.opf') && check_xml(code)) {
+            await epub.reload_opf()
+            epub.parse_metadata()
         }
-
-        if (activity_node.opened_node?.type === 'navigation') {
-            if (epub.current.id.endsWith('.ncx') && !check_xml(code)) {
-                return
-            }
-            epub.parse_contents()
+        if (is_navigation && check_xml(code)) {
+            await epub.parse_contents()
         }
-
-        invoke_write_text(epub.dir, epub.current.id, code).then(() => {
-            if (is_html(epub.current.id) || is_style(epub.current.id)) {
-                preview.reload_iframe()
-            }
-        })
-    }, SAVE_DELAY)
+        if (is_html(id) || is_style(id)) {
+            preview.reload_iframe()
+        }
+    })
 })
+
+pending_writes.onError = () => notif_negative('写入缓存失败，修改仍待保存，请重试保存。')
 
 monaco_controller.on_change_lang(() => {
     epub.current.lang = monaco_controller.get_lang()
 })
 
 watch(() => epub.current.code, () => {
-    monaco_controller.set_code(epub.current.code)
-})
+    applying_code = true
+    try {
+        monaco_controller.set_code(epub.current.code)
+    }
+    finally {
+        applying_code = false
+    }
+}, { flush: 'sync' })
 
 watch(() => epub.current.lang, () => {
     monaco_controller.set_lang(epub.current.lang)

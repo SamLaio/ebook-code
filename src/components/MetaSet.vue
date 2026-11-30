@@ -4,6 +4,7 @@ import { useEPUB } from '@/stores/epub'
 import { cover_setting } from '@/composables/cover_setting'
 import { dirty_meta } from '@/composables/dirty_meta'
 import { vMove } from '@/directives/v-move'
+import { mark_changed } from '@/invoke'
 
 const _META_KEY: Record<string, string> = {
     'dc:title': '书名',
@@ -106,6 +107,7 @@ function remove_meta_child(item: Record<string, Record<string, any>[]>, child: R
 }
 
 function meta_changed() {
+    mark_changed()
     epub.meta_is_dirty || (epub.meta_is_dirty = true)
 }
 </script>

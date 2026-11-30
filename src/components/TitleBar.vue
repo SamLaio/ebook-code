@@ -4,7 +4,7 @@ import { ask, message, open, save } from '@tauri-apps/plugin-dialog'
 import { TauriEvent, listen } from '@tauri-apps/api/event'
 import { getVersion } from '@tauri-apps/api/app'
 import { str_random } from '@taiyuuki/utils'
-import { changed, invoke_clean_cache, invoke_create_epub, invoke_get_text, invoke_save_epub, invoke_search, invoke_write_text } from '@/invoke'
+import { changed, invoke_create_epub, invoke_get_text, invoke_save_epub, invoke_search, invoke_write_text } from '@/invoke'
 import { useEPUB } from '@/stores/epub'
 import { DISPLAY, TREE } from '@/static'
 import { cover_setting } from '@/composables/cover_setting'
@@ -19,6 +19,7 @@ import { check_xml, domToXml, split_DOM } from '@/utils/xml'
 import { fmt_html } from '@/utils/format'
 import { dirname, extname, filename } from '@/utils/path'
 import { useRecent } from '@/stores/recent'
+import { pending_writes } from '@/editor/pending-writes'
 
 const appWindow = new Window('main')
 const is_maximized = ref(false)
@@ -99,7 +100,7 @@ async function create_epub(version: number) {
     const payload = await invoke_create_epub(version)
     router.replace({ path: '/' })
     if (epub.dir !== '') {
-        epub.close_epub()
+        await epub.close_epub()
     }
     epub.parse(payload)
 }
@@ -109,7 +110,7 @@ async function save_epub() {
         return
     }
     if (epub.save_path === '') {
-        save_epub_to()
+        return save_epub_to()
     }
     else if (epub.is_working || epub.is_saving) {
         notif_negative('当前文件尚未处理完毕，请稍后再试。')
@@ -117,22 +118,7 @@ async function save_epub() {
         return
     }
     else {
-        epub.is_saving = true
-        try{
-            if (epub.meta_is_dirty) {
-                Object.assign(epub.metadata, dirty_meta.value)
-                await epub.save_meta()
-                epub.meta_is_dirty = false
-            }
-            await invoke_save_epub(epub.dir, epub.save_path)
-        }
-        catch(_e) {
-            notif_negative('保存失败！缓存文件被删除了。')
-            
-            return
-        }
-        epub.is_saving = false
-        notif_positive('文件已保存')
+        await save_to_path(epub.save_path)
     }
 }
 
@@ -157,19 +143,33 @@ async function save_epub_to() {
     })
 
     if (path) {
-        epub.is_saving = true
-        epub.save_path = path
-        try {
-            await invoke_save_epub(epub.dir, path)
-        }
-        catch(_e) {
-            notif_negative('保存失败！缓存文件被删除了。')
+        await save_to_path(path)
+    }
+}
 
-            return 
+async function save_to_path(path: string) {
+    epub.is_saving = true
+    try {
+        await pending_writes.flush()
+        if (epub.meta_is_dirty) {
+            Object.assign(epub.metadata, dirty_meta.value)
+            await epub.save_meta()
+            epub.meta_is_dirty = false
         }
-        epub.is_saving = false
+        if (epub.opf_is_dirty) {
+            await epub.save_opf()
+        }
+        await invoke_save_epub(epub.dir, path)
+        epub.save_path = path
+        recent.add(path)
         notif_positive('文件已保存')
-        recent.add(epub.save_path)
+    }
+    catch (error) {
+        changed.dirty = true
+        notif_negative(`保存失败：${String(error)}`)
+    }
+    finally {
+        epub.is_saving = false
     }
 }
 async function close_epub() {
@@ -187,8 +187,7 @@ async function close_epub() {
         }
     }
     epub.clean_tree()
-    epub.dir && invoke_clean_cache(epub.dir)
-    epub.close_epub()
+    await epub.close_epub()
     router.replace({ path: '/' })
 }
 
@@ -218,7 +217,7 @@ function toggle_preview() {
 // 帮助
 function about() {
     getVersion().then(version => {
-        message(`Ebook Code v${version}\n作者：Taiyuuki\n项目主页：https://github.com/taiyuuki/eb-code`, { title: '关于' })
+        message(`Ebook Code v${version.replace('+', '.')}\n作者：Taiyuuki\n项目主页：https://github.com/taiyuuki/eb-code`, { title: '关于' })
     })
 }
 

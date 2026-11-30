@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import Draggable from 'vuedraggable'
-import { TauriEvent } from '@tauri-apps/api/event'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { ask } from '@tauri-apps/plugin-dialog'
 import { arr_remove } from '@taiyuuki/utils'
@@ -8,7 +7,7 @@ import type { FileNode } from '@/components/types'
 import { DISPLAY } from '@/static'
 import { useTheme } from '@/stores/theme'
 import { useEPUB } from '@/stores/epub'
-import { changed, invoke_clean_cache } from '@/invoke'
+import { changed } from '@/invoke'
 import { useActivity } from '@/composables/useActivity'
 import { usePreview } from '@/stores/preview'
 
@@ -52,7 +51,11 @@ function scroll_ytx(e: WheelEvent) {
     }
 }
 
-app_window.listen(TauriEvent.WINDOW_CLOSE_REQUESTED, async() => {
+app_window.onCloseRequested(async event => {
+    event.preventDefault()
+    if (epub.is_saving || epub.is_working) {
+        return
+    }
     if (changed.dirty) {
         const conf = await ask('当前文件尚未保存，是否继续？', {
             title: '确认',
@@ -66,15 +69,7 @@ app_window.listen(TauriEvent.WINDOW_CLOSE_REQUESTED, async() => {
             return
         }
     }
-    if (epub.dir) {
-        await invoke_clean_cache(epub.dir).finally(() => {
-          
-            app_window.destroy()
-        })
-    }
-    else {
-        app_window.destroy()
-    }
+    await epub.close_epub().finally(() => app_window.destroy())
 })
 </script>
 

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::fs;
-use std::path::{self, Path};
+use std::path::Path;
 
 #[derive(Serialize, Deserialize, Clone)]
 pub struct TextDirectory {
@@ -9,16 +9,7 @@ pub struct TextDirectory {
 }
 
 pub fn read_file(text_directory: TextDirectory) -> Result<[String; 3], String> {
-    let dir = format!(
-        "{}{}.EBCode{}cache{}{}{}{}",
-        dirs::home_dir().unwrap().to_str().unwrap(),
-        path::MAIN_SEPARATOR,
-        path::MAIN_SEPARATOR,
-        path::MAIN_SEPARATOR,
-        &text_directory.dir,
-        path::MAIN_SEPARATOR,
-        &text_directory.path
-    );
+    let dir = crate::open::directory::format_dir(&text_directory.dir, &text_directory.path);
     let p: &Path = Path::new(&dir);
     let lang = match p.extension() {
         Some(ext) => match ext.to_str() {
@@ -37,7 +28,7 @@ pub fn read_file(text_directory: TextDirectory) -> Result<[String; 3], String> {
         None => "txt",
     };
     if p.exists() {
-        let text = fs::read_to_string(p).unwrap();
+        let text = fs::read_to_string(p).map_err(|e| e.to_string())?;
         return Ok([text, lang.to_string(), dir]);
     }
     Err("文件不存在".to_string())

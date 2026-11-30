@@ -18,6 +18,7 @@ import { cover_template, ncx_template } from '@/template/xhtml'
 import stores from '@/stores'
 import { usePreview } from '@/stores/preview'
 import { fmt_html } from '@/utils/format'
+import { pending_writes } from '@/editor/pending-writes'
 
 /**
  * TODO: 统一变量命名
@@ -147,7 +148,7 @@ const useEPUB = defineStore('epub', {
             try {
                 const payload = await invoke_open_epub(path)
                 if (this.dir !== '') {
-                    this.close_epub()
+                    await this.close_epub()
                 }
                 this.save_path = path
                 await this.parse(payload)
@@ -1635,6 +1636,19 @@ const useEPUB = defineStore('epub', {
             this.is_reading = false
         },
         async open(node: FileNode, lnum?: number, hash?: string) {
+            if (this.is_reading || this.is_working || this.is_saving) {
+                notif_warning('程序繁忙, 请稍等片刻后再试！')
+
+                return
+            }
+            try {
+                await pending_writes.flush()
+            }
+            catch (_) {
+                notif_negative('写入缓存失败，请先重试保存。')
+
+                return
+            }
             if (is_html(node.id)) {
                 preview.id = ''
                 preview.id = node.id + (hash ?? '')
@@ -1709,6 +1723,8 @@ const useEPUB = defineStore('epub', {
             this.open_by_id(id, undefined, hash)
         },
         close_epub() {
+            const writing = pending_writes.clear()
+            const closing_dir = this.dir
             this.display = DISPLAY.NONE
             this.current.code = ''
             this.current.src = ''
@@ -1729,8 +1745,9 @@ const useEPUB = defineStore('epub', {
             this.is_reading = false
             this.guide.length = 0
             preview.clean()
-            this.dir && invoke_clean_cache(this.dir)
             this.dir = ''
+
+            return writing.then(() => closing_dir ? invoke_clean_cache(closing_dir) : undefined)
         },
     },
 })

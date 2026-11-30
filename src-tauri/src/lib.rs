@@ -2,7 +2,7 @@
 use lazy_static::lazy_static;
 use open::EpubContent;
 use std::env::args;
-use std::path::{self, Path, PathBuf};
+use std::path::{Path, PathBuf};
 use tauri::Manager;
 use tokio::sync::mpsc::{channel, Receiver, Sender};
 use warp::Filter;
@@ -67,35 +67,16 @@ fn open_from_args() -> Result<EpubContent, String> {
     }
 }
 
-fn get_available_port() -> u16 {
-    std::net::TcpListener::bind("0.0.0.0:0")
-        .unwrap()
-        .local_addr()
-        .unwrap()
-        .port()
-}
+struct PreviewPort(u16);
 
 lazy_static! {
-    static ref FOLDER: PathBuf = {
-        let folder = format!(
-            "{}{}.EBCode{}cache",
-            dirs::home_dir().unwrap().to_str().unwrap(),
-            path::MAIN_SEPARATOR,
-            path::MAIN_SEPARATOR
-        );
-        let path = Path::new(&folder);
-        if !path.exists() {
-            std::fs::create_dir_all(path).unwrap();
-        }
-        path.to_path_buf()
-    };
-    static ref PORT: u16 = get_available_port();
+    static ref FOLDER: PathBuf = open::directory::cache_root();
 }
 
 #[tauri::command]
-fn get_port(app_handle: tauri::AppHandle) -> u16 {
-    app_handle.emit("port", *PORT).unwrap();
-    *PORT
+fn get_port(app_handle: tauri::AppHandle, port: tauri::State<'_, PreviewPort>) -> u16 {
+    app_handle.emit("port", port.0).unwrap();
+    port.0
 }
 
 async fn async_process_model(
@@ -128,7 +109,7 @@ async fn async_process_model(
             Input::Save(save_options) => {
                 save::save_to(&save_options.input_dir, &save_options.output_dir)
                     .map(|_| Output::Save(Ok(save_options.output_dir.clone())))
-                    .unwrap_or_else(|_| Output::Save(Err(save_options.output_dir)))
+                    .unwrap_or_else(|e| Output::Save(Err(e.to_string())))
             }
             Input::Search(search_options) => searcher::search(search_options)
                 .map(|result| Output::Search(Ok(result)))
@@ -154,19 +135,26 @@ pub fn run() {
     let (async_proc_input_tx, async_proc_input_rx) = channel::<Input>(1);
     let (async_proc_output_tx, mut async_proc_output_rx) = channel(1);
 
+    let data_root = open::directory::data_root();
+    std::fs::create_dir_all(&*FOLDER)
+        .expect("无法创建 EXE 旁的 EbookCodeData，请将程序移至可写入的文件夹");
+    let mut context = tauri::generate_context!();
+    let window_config = context.config_mut().app.windows.remove(0);
+
     tauri::Builder::default()
         .manage(AsyncProcInputTx::new(async_proc_input_tx))
-        .setup(|app| {
+        .setup(move |app| {
+            let api = warp::path("static")
+                .and(warp::fs::dir(FOLDER.as_ref() as &Path))
+                .or(warp::any().map(|| "暂无预览".to_string()));
+            let (address, server) = warp::serve(api).try_bind_ephemeral(([127, 0, 0, 1], 0))?;
+            app.manage(PreviewPort(address.port()));
+            tauri::async_runtime::spawn(server);
+            app.asset_protocol_scope().allow_directory(&*FOLDER, true)?;
+            tauri::WebviewWindowBuilder::from_config(app, &window_config)?
+                .data_directory(data_root.join("webview"))
+                .build()?;
             let app_handle = app.handle().clone();
-            tauri::async_runtime::spawn(async move {
-                let cors = warp::cors().allow_any_origin();
-                let api = warp::path("static")
-                    .and(warp::fs::dir(FOLDER.as_ref() as &Path))
-                    .or(warp::any().map(|| "暂无预览".to_string()))
-                    .with(cors);
-                let server = warp::serve(api);
-                server.run(([127, 0, 0, 1], *PORT as u16)).await;
-            });
 
             // 异步线程
             tauri::async_runtime::spawn(async move {
@@ -198,7 +186,16 @@ pub fn run() {
         ])
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_window_state::Builder::default().build())
-        .run(tauri::generate_context!())
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_filename(
+                    open::directory::data_root()
+                        .join("window-state.json")
+                        .to_string_lossy()
+                        .into_owned(),
+                )
+                .build(),
+        )
+        .run(context)
         .expect("error while running tauri application");
 }
