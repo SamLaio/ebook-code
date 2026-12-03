@@ -26,6 +26,7 @@ mod save;
 mod searcher;
 mod send;
 mod write;
+mod webview_runtime;
 
 use read::TextDirectory;
 
@@ -138,6 +139,10 @@ async fn async_process_model(
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    if let Err(error) = webview_runtime::configure() {
+        webview_runtime::show_error(&error);
+        return;
+    }
     let (async_proc_input_tx, async_proc_input_rx) = channel::<Input>(1);
     let (async_proc_output_tx, mut async_proc_output_rx) = channel(1);
 

@@ -1,9 +1,13 @@
 [package]
 name = "eb-code"
-version = "0.6.3+2"
+version = "0.6.3+3"
 description = "Ebook Code is a epub editor"
 authors = ["you"]
 edition = "2021"
+rust-version = "1.89"
+
+[features]
+embedded-webview2 = []
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 

@@ -60,6 +60,8 @@ secrets.json
 /release/
 /src-tauri/resources/epubcheck-win64.zip
 /src-tauri/resources/converter-win64.zip
+/src-tauri/resources/webview2-win64.zip
+/src-tauri/resources/webview2-win64.zip.pending
 **/__pycache__/
 **/EbookCodeData/
 **/work/

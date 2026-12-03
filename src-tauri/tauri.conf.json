@@ -1,6 +1,6 @@
 {
   "productName": "Ebook Code",
-  "version": "0.6.3+2",
+  "version": "0.6.3+3",
   "identifier": "com.tauri.ebcode",
   "build": {
     "beforeDevCommand": "pnpm dev",
@@ -60,8 +60,7 @@
       },
       "tsp": false,
       "webviewInstallMode": {
-        "silent": true,
-        "type": "downloadBootstrapper"
+        "type": "skip"
       },
       "wix": {
         "language": "zh-TW"
