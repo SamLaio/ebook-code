@@ -18,20 +18,15 @@ EPUB 2／3 桌面編輯器，提供程式碼編輯、即時預覽、資源管理
 
 ## 安裝
 
-目前版本為 **v0.6.3.3**，提供兩種 Windows x64 免安裝版：
+目前版本為 **v1.0.0**，提供 Windows x64 單一免安裝 EXE，使用 Ultralight 顯示介面，**不需預先安裝 Microsoft Edge WebView2 Runtime、Java、Python 或 Visual C++ Runtime**。
 
-| 版本 | EXE 檔名 | 使用前需求 |
-| --- | --- | --- |
-| 系統 WebView2 版（較小） | `EbookCode-v0.6.3.3-system-webview2.exe` | 需預先安裝 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/)；電腦已具備時可直接執行 |
-| 內嵌 WebView2 版（較大） | `EbookCode-v0.6.3.3-embedded-webview2.exe` | 不需另外安裝或下載 WebView2；首次啟動自動解壓元件 |
+1. 從 [v1.0.0 下載頁面](https://github.com/SamLaio/ebook-code/releases/tag/v1.0.0) 下載 `EbookCode-v1.0.0.exe`，或下載同名 ZIP 後解壓縮。
+2. 將程式放在本機有寫入權限的資料夾，直接執行 EXE。
+3. 首次啟動會自動解壓內附元件到 EXE 旁的 `EbookCodeData/Ultralight/`；後續啟動重用並驗證這些元件。
 
-1. 從 [v0.6.3.3 下載頁面](https://github.com/SamLaio/ebook-code/releases) 選擇其中一種版本的同名 ZIP。
-2. 解壓縮至本機有寫入權限的資料夾，執行其中的 EXE。
-3. 兩個版本都已內嵌書籍檢查與轉換所需的 Java／Python，不需另外安裝。
+適用 Windows 10（1903 以後）／11 x64，預留約 600 MB 可用空間供首次解壓；書籍工作副本與備份需要額外空間。不要直接在 ZIP 或網路共用資料夾內執行。
 
-內嵌版首次啟動會將 WebView2 解壓到 EXE 旁的 `EbookCodeData/WebView2/`，需要稍候並預留約 1.5 GB 的可用空間；之後直接使用已解壓的元件。請不要直接在 ZIP 或網路共用資料夾內執行。
-
-隨附 WebView2 適用[微軟原始授權條款](src-tauri/resources/webview2-license.html)，請閱讀並同意後使用；發行 ZIP 亦附可直接開啟的授權文件。WebView2 可能依[微軟隱私權聲明](https://privacy.microsoft.com/privacystatement)收集及傳送資料，詳見[第三方元件說明](src-tauri/resources/webview2-notice.md)。
+影音預覽使用 Windows 內建 Media Foundation，支援情況依系統媒體功能與編碼而定；Windows N 等缺少媒體功能的版本需先具備該功能。Ultralight 與其他元件保留各自的[授權聲明](third_party/ultralight/NOTICES.md)。
 
 ## 使用
 
@@ -42,7 +37,7 @@ EPUB 2／3 桌面編輯器，提供程式碼編輯、即時預覽、資源管理
 也可以由命令列開檔，含空白的路徑請加引號：
 
 ```powershell
-.\EbookCode-v0.6.3.3-embedded-webview2.exe "D:\Books\我的書籍.epub"
+.\EbookCode-v1.0.0.exe "D:\Books\我的書籍.epub"
 ```
 
 編輯後按 Ctrl+S 儲存。切換書籍或關閉時，如有未儲存內容，可按 **Y** 儲存、**N** 不儲存、**取消／Esc** 返回編輯。儲存失敗時會保留目前內容。
@@ -51,13 +46,15 @@ EPUB 2／3 桌面編輯器，提供程式碼編輯、即時預覽、資源管理
 
 在資源側欄開啟檔案，於編輯器修改並查看預覽。工具列彎箭頭可復原／重做目前文字編輯。展開預覽後，可並排檢視程式碼與排版：
 
-![資源側欄、章節程式碼與即時預覽並排顯示](docs/screenshots/editor-preview.jpg)
+![資源側欄、章節程式碼與即時預覽並排顯示](docs/screenshots/editor-preview-v1.png)
 
 按 Ctrl+P 輸入檔名或路徑，直接檢索目前 EPUB 內的檔案；使用方向鍵選擇、Enter 或滑鼠開啟、Esc 關閉：
 
-![Ctrl+P 輸入 chapter，列出書內符合的章節檔案](docs/screenshots/quick-open.jpg)
+![Ctrl+P 輸入 chapter，列出書內符合的章節檔案](docs/screenshots/quick-open-v1.png)
 
 「新增檔案」可瀏覽並複選外部資源。同名檔案會加編號；XHTML 引用的 CSS、圖片與字型須另外加入。部分非核心格式需指定替代資源，音訊與視訊的播放支援依閱讀器而定。
+
+章節預覽上方會列出書內的影音入口，點選後使用獨立的原生播放器預覽，可播放、暫停及前後跳轉。
 
 目錄編輯可使用核取方塊或 Ctrl／Shift 複選，再執行上移、下移、進一層或退一層。主題選擇位於左側齒輪設定。
 
@@ -70,9 +67,9 @@ EPUB 2／3 桌面編輯器，提供程式碼編輯、即時預覽、資源管理
 
 按 F7 執行官方 EPUBCheck，或選擇「快速檢查」執行內建規則。問題面板可篩選錯誤與警告，點選問題會跳至對應檔案、行與列。檢查包含目前未儲存的編輯；修改後需重新檢查。
 
-下圖使用示範書籍刻意保留的失效錨點；點選問題後，編輯器直接定位到來源檔案的第 12 行：
+下圖使用示範書籍刻意保留的失效錨點；點選問題後，編輯器直接定位到來源檔案的第 16 行：
 
-![EPUBCheck 列出失效錨點，點選後定位到章節來源行](docs/screenshots/book-check.jpg)
+![EPUBCheck 列出失效錨點，點選後定位到章節來源行](docs/screenshots/book-check-v1.png)
 
 「安全自動修復」會顯示可套用的差異，修復可確認項目，剩餘問題留在面板供手動處理。「自動歸檔資源」則獨立整理可判定的資源，不會因其他內容錯誤而阻擋全部歸檔。
 
@@ -108,7 +105,8 @@ EPUB 2／3 桌面編輯器，提供程式碼編輯、即時預覽、資源管理
 - 原始編輯器：[taiyuuki/eb-code](https://github.com/taiyuuki/eb-code)。
 - EPUB 轉換核心：[SamLaio/epub223](https://github.com/SamLaio/epub223)，其上游來源包含 [ePub3-itizer](https://github.com/kevinhendricks/ePub3-itizer) 與 [Sigil](https://github.com/Sigil-Ebook/Sigil)。
 - 檢查與執行環境：[EPUBCheck](https://github.com/w3c/epubcheck)、[Eclipse Temurin JRE](https://github.com/adoptium/temurin21-binaries)、[Python／CPython](https://github.com/python/cpython)。
-- 介面執行環境：[Microsoft Edge WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2/)。系統版使用電腦已安裝的 Runtime；內嵌版附帶固定版 Runtime 及其授權，由本程式新版更新所附元件。
+- 介面執行環境：[Ultralight](https://ultralig.ht/)，使用 Free SDK 2.0.0-beta.3，保留[授權](third_party/ultralight/LICENSE.txt)、[終端使用者條款](third_party/ultralight/EULA.txt)與[第三方聲明](third_party/ultralight/NOTICES.md)。
+- 單檔解壓：[7-Zip／LZMA SDK](https://github.com/ip7z/7zip)，相關聲明保留於隨附元件中。
 - 字型處理：[mkwebfont_hb-subset](https://crates.io/crates/mkwebfont_hb-subset/0.5.0)（[原始碼](https://github.com/henkkuli/hb-subset-rs)）、[HarfBuzz](https://github.com/harfbuzz/harfbuzz)、[ttf-parser](https://github.com/harfbuzz/ttf-parser)。
 - 轉換相依套件：[lxml](https://github.com/lxml/lxml)、[Pillow](https://github.com/python-pillow/Pillow)、[tinycss2](https://github.com/Kozea/tinycss2)、[webencodings](https://github.com/gsnedders/python-webencodings)。
 

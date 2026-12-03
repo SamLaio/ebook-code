@@ -222,7 +222,7 @@ function toggle_preview() {
 // 帮助
 function about() {
     getVersion().then(version => {
-        message(`Ebook Code v${version.replace('+', '.')}\n作者：Taiyuuki\n專案首頁：https://github.com/taiyuuki/eb-code`, { title: '關於' })
+        message(`Ebook Code v${version.replace('+', '.')}\n原作：Taiyuuki\n本專案：https://github.com/SamLaio/ebook-code\n原始專案：https://github.com/taiyuuki/eb-code\nUltralight (c) 2026 Ultralight, Inc. All rights reserved.\nUltralight is a trademark of Ultralight, Inc.\n第三方授權：EXE 旁 EbookCodeData/Ultralight 的 licenses 目錄。`, { title: '關於' })
     })
 }
 

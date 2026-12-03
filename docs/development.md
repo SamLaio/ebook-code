@@ -1,44 +1,30 @@
 # 開發與建置
 
-本文件說明開發環境、驗證、發版輸出與簽章。使用者操作見 [README](../README.md)，版本修改見 [CHANGELOG](../CHANGELOG.md)，協作規則見 [專案慣例](../AGENTS.md)。
+使用者功能、安裝及操作見 [README](../README.md)，版本紀錄見 [CHANGELOG](../CHANGELOG.md)，提交與發版規則見 [專案慣例](../AGENTS.md)。
 
-## 技術與環境
+## 技術與版本
 
-本專案使用 Vue 3、Quasar、Pinia、Monaco 與 Tauri／Rust。Windows 建置需 Node.js、pnpm 9.15.9、Rust 1.89 以上與 MSVC C++ 建置工具；首次準備內嵌轉換環境另需 Python 與 pip。
+v1.0.0 使用 Ultralight／C++ 宿主、Vue 3、Quasar、Pinia、Monaco 與 Rust 書籍處理後端。正式發行只提供 Ultralight 版，不建置 WebView2 版本。
 
-內部版本使用合法 SemVer `0.6.3+3`，使用者顯示版本為 `v0.6.3.3`。版本核對以 `src-tauri/tauri.conf.json` 為基準，保持 package.json、Cargo.toml 及相關 lockfile 一致。
+Windows 10 1903 以後／Windows 11 使用程式 manifest 的 UTF-8 字碼頁與長路徑宣告，不修改系統語言設定；依據見 [Microsoft 的 UTF-8 程序字碼頁說明](https://learn.microsoft.com/en-us/windows/apps/design/globalizing/use-utf8-code-page)。
 
-## 安裝相依套件與建置
+以 package.json 的合法 SemVer 1.0.0 為基準，同步 src-tauri/tauri.conf.json、Cargo.toml 與 Cargo.lock。CMake 從 package.json 產生 EXE 版本資源，橋接向前端提供同一版號；Rust 副本由原始 manifest 產生版本。
 
-在專案根目錄執行：
+## 建置
+
+需要 Node.js、pnpm 9.15.9、Rust 1.89 以上、Python、Visual Studio 2022 Build Tools（MSVC／Windows SDK／CMake）與 7-Zip。使用者執行程式不需安裝上述工具。
 
 ```powershell
 npx pnpm@9.15.9 install --frozen-lockfile
-
-# 準備內嵌 EPUBCheck／JRE、轉換工具與 WebView2
 .\scripts\prepare-epubcheck.ps1
 .\scripts\prepare-converter.ps1
-.\scripts\prepare-webview2.ps1
-
-# 啟動桌面開發模式
-npm run tauri:dev
-
-# 系統 WebView2 版：使用者需預先安裝 Runtime
-node node_modules/@tauri-apps/cli/tauri.js build --no-bundle
-
-# 內嵌 WebView2 版：首次啟動自動解壓 Runtime
-node node_modules/@tauri-apps/cli/tauri.js build --no-bundle --features embedded-webview2
+.\scripts\prepare-ultralight.ps1 -SdkArchive "D:\Downloads\ul-sdk-2.0.0-beta.3-win-x64-free.7z"
+.\desktop\ultralight\build.ps1 -Package
 ```
 
-準備腳本的下載與解壓快取放 `.build-tools/`，產出的內嵌工具 ZIP 放 `src-tauri/resources/`，均不提交。Rust 透過 `include_bytes!` 讀入 ZIP，因此全新環境必須先準備資源，再編譯或執行 Rust 測試。
+Ultralight SDK 從[官方下載頁](https://ultralig.ht/download)取得；準備腳本驗證固定 SHA-256，並準備 Temurin 21 的 jlink 執行環境及 LZMA 解壓器。快取統一放 .build-tools/，不提交 SDK、JDK、EXE 或工具 ZIP。完整建置結構見 [桌面宿主說明](../desktop/ultralight/README.md)。
 
-WebView2 準備腳本固定下載微軟官方的 158.0.4370.45 x64 CAB，核對 SHA-256 並驗證執行檔的 Microsoft 簽章，保留完整 Runtime 與原始授權。升級 Runtime 時同步更新腳本的版本、網址與雜湊，以及 `src-tauri/src/webview_runtime.rs` 的版本。首次啟動先以程序間檔案鎖保護解壓流程，在暫存目錄完成後才啟用；後續檢查快取檔案與大小，缺少或不完整時重新準備。Windows 的 AppContainer 讀取權限在啟用前設定，命令失敗時不使用半套元件。
-
-內嵌版以 Cargo feature `embedded-webview2` 啟用；未啟用時不將 Runtime ZIP 編入 EXE，使用系統 WebView2。內嵌版在建立介面前固定指定解壓的 Runtime 目錄，不依賴系統已安裝的 Runtime。這是免安裝 EXE 的啟動流程，並非 Tauri 安裝包的 WebView2 下載選項。實作依據為 [微軟 Fixed Version 部署說明](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution#the-fixed-version-runtime-distribution-mode)。固定版不會自行更新，由本專案隨新版程式更新；不支援從 UNC／網路共用位置執行。
-
-程式建置結果為 `src-tauri/target/release/eb-code.exe`。首次建置字型元件可能需要可供 bindgen 使用的 LLVM／libclang 環境；`.cargo/config.toml` 保留 MSVC 大型編譯單元所需選項。
-
-正式產物一律經上述 Tauri CLI 指令建置，不以單獨的 `cargo build --release` 代替，避免漏掉內建頁面與自訂協定設定。重用已核對的前端產物時，可用 Tauri 的設定覆寫略過重複前端建置，但仍須以 Tauri CLI 產出 EXE 並完成實際桌面驗證。
+src/ 與 src-tauri/src/ 保留共用介面及書籍處理來源；desktop/ultralight/prepare.py 在 testFile/ultralight-integrated 建立編譯副本，套用引擎相容性調整。不要直接維護產生的副本。
 
 ## 測試與驗證
 
@@ -46,32 +32,38 @@ WebView2 準備腳本固定下載微軟官方的 158.0.4370.45 x64 CAB，核對 
 node node_modules/vitest/vitest.mjs run
 cargo test --locked --lib --manifest-path src-tauri/Cargo.toml
 node node_modules/typescript/bin/tsc --noEmit --skipLibCheck
-node node_modules/eslint/bin/eslint.js <變更檔案>
+node node_modules/eslint/bin/eslint.js src/components/TitleBar.vue
+node desktop/ultralight/tests.mjs
+node desktop/ultralight/bridge-test.mjs
+python desktop/ultralight/backend-test.py
+python desktop/ultralight/unicode-check-test.py
+python desktop/ultralight/package-test.py
+python desktop/ultralight/icon-test.py
 ```
 
-`npm run lint` 會自動修改檔案，僅需檢查時使用上面的 ESLint 指令。桌面操作須另行驗證，不能以單元測試取代。具體執行結果與範圍記錄於對應變更，不把歷史測試結果當作新修改已通過。
+EPUBCheck 啟動器依 [JNI Invocation API](https://docs.oracle.com/en/java/javase/21/docs/specs/jni/invocation.html) 與 [JNI 字串介面](https://docs.oracle.com/en/java/javase/21/docs/specs/jni/functions.html) 直接載入內附 JVM，以 UTF-16 傳遞路徑；官方 EPUBCheck JAR 與 Java 元件保持原樣。
 
-測試在本機依上述指令執行；專案保留測試程式，不使用 GitHub Actions 自動測試或上游跨平台安裝包發布流程。發布 EXE／ZIP 使用已驗證的版本產物。
+宿主 CMake 建置包含 CTest：真實 HTTP 路徑隔離，以及 Windows 管線的非阻塞要求、129 MiB 回應和後續要求。產生的 Rust 後端另外執行 19 項書籍處理測試。不能把單元測試當作桌面、跨視窗拖曳、輸入法或影音編碼驗收。
 
-測試書籍、素材、報告及桌面驗證副本集中於 `testFile/`，整個目錄排除 Git；需維護的自動化測試程式保留於 `tests/`。使用者原書只以副本測試。
+測試書籍、素材、報告及桌面驗證副本集中於被 Git 忽略的 testFile/。使用者原書只以副本測試；完整管線測試包含《杀破狼》的轉換預覽、套用及備份，核對原書雜湊不變。GitHub 不執行自動建置／測試 Actions。
 
 ## 發版輸出
 
-核對版本後，先建置系統版並將 EXE 複製至根目錄的 `release/v<顯示版本>/EbookCode-v<顯示版本>-system-webview2.exe`，再建置內嵌版，複製為 `EbookCode-v<顯示版本>-embedded-webview2.exe`，避免後一次建置覆蓋前一個產物。每種版本各附同名 ZIP，內含對應版本的 README.txt。版本說明為同層的 `release-notes.md`，由根目錄 CHANGELOG 的對應紀錄整理，並附兩種版本的檔名、WebView2 需求、首次解壓行為及下載選擇。
+完整單檔為 testFile/ultralight-integrated/EbookCode-Ultralight-Portable.exe。先完成實際桌面、後端及封裝驗證，再執行：
 
-每個 ZIP 包含對應 EXE、`README.txt` 與 `EPUB規格依據.md`；內嵌版另附供啟動前閱讀的 `Microsoft-WebView2-LICENSE.html`。不包含書籍、設定、工作副本、備份或金鑰。打包後逐一核對清單，確認各 ZIP 內 EXE 的 SHA-256 與對應已驗證的 EXE 相同。
+```powershell
+python desktop/ultralight/release.py
+```
 
-整個 `release/` 為發版輸出，不納入 Git。發版前檢查與操作授權依 AGENTS.md 執行；發布時將對應版本說明、EXE 與 ZIP 上傳 GitHub Release。
+腳本核對版本、完整 EXE 小於 100,000,000 bytes、封裝與圖示結果，產出 release/v<版本>/EbookCode-v<版本>.exe、同名 ZIP 及 release-notes.md。Release 說明取自 CHANGELOG；ZIP 含 EXE、README.txt、EPUB 規格依據、專案授權及 Ultralight 原始授權／終端使用者條款／第三方聲明。逐一核對 ZIP 中 EXE 的 SHA-256，不混入書籍、work、設定、備份或私鑰。
 
-桌面驗證在 `testFile/qa/` 的 EXE 副本執行，保持發版輸出乾淨。執行時在 EXE 旁建立 `work/` 與 `EbookCodeData/`；備份與未儲存工作副本須保留，不在程式運作中清除。
+release/ 不加入 Git。使用者明確要求 release 才建立 tag 並上傳已核對附件。元件解壓至 EXE 旁 EbookCodeData/Ultralight，工作副本位於 work；不要在程式運作中刪除這些目錄。
 
-## 簽章與私密檔案
+## 簽章與私密資料
 
-免安裝 `--no-bundle` 建置不需 updater 簽章金鑰。需要簽署更新時，沿用專案根目錄下 `~/.tauri/myapp.key` 與 `password.key`；此處 `~` 是專案內資料夾，不是使用者家目錄。公鑰為 `myapp.key.pub`。
+Ultralight 免安裝版不使用 Tauri updater 簽章，手動由 GitHub Release 下載新版。既有專案內 ~/.tauri/ 私鑰、密碼及設定繼續保持本機且排除 Git，不重建、不輸出、不放入發行包。
 
-`scripts/tauri-build.ts` 讀取金鑰與密碼，傳給 `TAURI_SIGNING_PRIVATE_KEY`、`TAURI_SIGNING_PRIVATE_KEY_PASSWORD`。簽署前核對 updater 公鑰及端點，避免既有同名環境變數覆蓋預期來源。
-
-私鑰、密碼、環境設定、憑證及本機簽章腳本須排除 Git，也不得加入發行 ZIP；不輸出秘密內容、不覆蓋既有金鑰。Tauri 更新簽章與 Windows Authenticode 程式碼簽章是不同機制。
+Windows Authenticode 程式碼簽章與更新簽章不同；未設定 Windows 憑證時，不宣稱 EXE 具有發行者簽章。
 
 ## 授權與第三方元件
 
@@ -84,7 +76,7 @@ node node_modules/eslint/bin/eslint.js <變更檔案>
 | [EPUBCheck](https://github.com/w3c/epubcheck) | 官方 EPUB 規範檢查 | 內嵌 EPUBCheck 工具及其授權檔 |
 | [Eclipse Temurin 21](https://github.com/adoptium/temurin21-binaries) | 執行 EPUBCheck 的 JRE | 內嵌 Java 執行環境及其授權檔；[專案網站](https://adoptium.net/) |
 | [Python／CPython](https://github.com/python/cpython) | 執行 epub223 轉換核心 | 內嵌 Python 執行環境及其授權檔；[專案網站](https://www.python.org/) |
-| [Microsoft Edge WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) | 免安裝的介面執行環境 | [原始授權](../src-tauri/resources/webview2-license.html)、[元件說明](../src-tauri/resources/webview2-notice.md)，亦隨 Runtime 解壓於 EbookCodeData/WebView2 |
+| [Ultralight](https://ultralig.ht/) | v1.0.0 的桌面介面引擎 | [原始授權、終端使用者條款及第三方聲明](../third_party/ultralight/)；動態 DLL 與聲明一併封裝 |
 | [mkwebfont_hb-subset 0.5.0](https://crates.io/crates/mkwebfont_hb-subset/0.5.0)／[hb-subset-rs 原始碼](https://github.com/henkkuli/hb-subset-rs) | 提供 HarfBuzz 字型子集化介面 | [字型元件授權聲明](../src/assets/font-licenses.txt)，亦顯示於字型子集化視窗 |
 | [HarfBuzz](https://github.com/harfbuzz/harfbuzz) | 字型子集化與排版資料處理 | 字型元件授權聲明與內嵌元件 |
 | [ttf-parser](https://github.com/harfbuzz/ttf-parser) | 解析字型並驗證必要字形 | 字型元件授權聲明與內嵌元件 |

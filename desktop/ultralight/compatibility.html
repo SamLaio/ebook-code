@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>整合相容性測試</title>
+<script src="/bridge.js"></script><script type="module" src="/highlight.js"></script>
+<style>body{background:#272936;color:#ddd;font:16px 'Microsoft JhengHei',sans-serif;margin:24px}button,a{color:inherit;background:#45495e;padding:10px;margin:5px;border:1px solid #888}pre{white-space:pre-wrap;background:#20212a;padding:15px}input{font-size:16px;width:500px}h1{font-size:22px}</style></head>
+<body><h1>Ultralight 完整 Rust 後端相容性測試</h1><p>測試分支；正式版本未變更。影音由 Windows 原生視窗預覽。</p>
+<p><a href="/index.html">開啟編輯器</a><button id="start">執行相容性測試</button></p>
+<p><button id="mp3">MP3 播放測試</button><button id="mp4">MP4 播放測試</button><button id="state">記錄影音狀態</button></p>
+<p><input id="text" placeholder="中文輸入與剪貼簿測試"><button id="copy">複製</button><button id="paste">貼上</button></p>
+<pre id="output"></pre><script>
+const output=document.querySelector('#output');
+function record(test,pass,detail){const row={test,pass,detail};output.textContent+=JSON.stringify(row)+'\n';nativeHost.record(JSON.stringify(row));}
+document.querySelector('#start').onclick=async()=>{
+ try{
+  const colors=await highlightSmoke();record('shiki-javascript-engine',colors.every(x=>x.pass),colors);
+  await navigator.clipboard.writeText('正體中文剪貼簿測試 🦊');record('native-clipboard-text',(await navigator.clipboard.readText())==='正體中文剪貼簿測試 🦊');
+  await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob(['HTML 複製'],{type:'text/plain'}),'text/html':new Blob(['<b>HTML 複製</b>'],{type:'text/html'})})]);
+  record('native-clipboard-html',(await navigator.clipboard.readText())==='HTML 複製');
+  const api=window.__TAURI_INTERNALS__.invoke;
+  const p=await api('create',{version:3});const file=p.chapters[0];
+  const text=(await api('get_text',{textDirectory:{dir:p.dir,path:file}}))[0];
+  const next=text.replace('</body>','<p>整合測試：正體中文。</p></body>');
+  await api('write_text',{textContents:{dir:p.dir,path:file,content:next}});
+  const save=nativeHost.workRoot+'/整合測試.epub';await api('save_epub',{saveOption:{input_dir:p.dir,output_dir:save}});
+  const reopened=await api('open_epub',{path:save});
+  record('rust-ui-edit-save-reopen',(await api('get_text',{textDirectory:{dir:reopened.dir,path:file}}))[0]===next,{save});
+ }catch(e){record('compatibility-failure',false,String(e));}
+};
+for(const ext of ['mp3','mp4'])document.querySelector('#'+ext).onclick=()=>{try{nativeHost.mediaOpen(nativeHost.root+'/assets/media-tests/sample.'+ext);record('media-open-'+ext,true);}catch(e){record('media-open-'+ext,false,String(e));}};
+document.querySelector('#state').onclick=()=>{const state=JSON.parse(nativeHost.mediaState());record('media-state',state.loaded&&!state.error,state);};
+document.querySelector('#copy').onclick=()=>navigator.clipboard.writeText(document.querySelector('#text').value);
+document.querySelector('#paste').onclick=async()=>{document.querySelector('#text').value=await navigator.clipboard.readText();};
+</script></body></html>
