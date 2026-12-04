@@ -1,36 +1,17 @@
 <script setup lang="ts">
-import { math_between } from '@taiyuuki/utils'
 import { useTheme } from '@/stores/theme'
 import { useOption } from '@/stores/option'
-import { themes } from '@/editor/themes'
-import { NOT_SUPPORTED_THEMES } from '@/static'
+import EditorAppearance from '@/components/EditorAppearance.vue'
 
 const theme = useTheme()
 const option = useOption()
-const theme_options = themes.filter(value => !NOT_SUPPORTED_THEMES.includes(value)).map(value => ({
-    value,
-    label: value.split('-').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' '),
-}))
-
-const indent_error = computed(() => {
-    return option.value.indent < 2 || option.value.indent > 10
-})
-
-const font_size_error = computed(() => {
-    return option.value.font_size < 14 || option.value.font_size > 40
-})
-
-const has_error = computed(() => {
-    return indent_error.value || font_size_error.value
-})
-
 function reset() {
     option.$reset()
     option.save()
 }
 
 option.$subscribe(() => {
-    !has_error.value && option.save()
+    option.save()
 })
 </script>
 
@@ -49,64 +30,25 @@ option.$subscribe(() => {
     visible
     style="height: calc(100% - 55px);padding: 10px;"
   >
+    <EditorAppearance class="q-mb-sm" />
     <div m="b-10">
-      <q-select
-        :model-value="theme.shiki"
-        :options="theme_options"
-        emit-value
-        map-options
-        square
-        outlined
-        dense
-        label="主題"
-        popup-content-class="bg-var-eb-bg text-var-eb-fg"
+      <q-checkbox
+        v-model="option.value.auto_completion"
         :dark="theme.dark"
-        @update:model-value="theme.set_theme"
+        label="輸入時自動提示 XHTML／CSS"
       />
     </div>
     <div m="b-10">
-      <q-input
-        :model-value="option.value.indent"
-        type="number"
-        :error="indent_error"
-        bottom-slots
-        hide-bottom-space
+      <q-select
+        v-model="option.value.completion_shortcut"
+        :options="['Ctrl+Space', 'Alt+/', 'Ctrl+Shift+Space']"
+        label="手動提示快捷鍵"
+        hint="與中文輸入法衝突時，可改用 Alt+/；Tab／Enter 套用，Esc 關閉。"
         dense
-        debounce="500"
-        tabindex="100"
         outlined
-        label="縮排"
         :dark="theme.dark"
-        @update:model-value="(v) => { option.value.indent = math_between(Number(v), 2, 10) }"
-      >
-        <template #error>
-          <div v-if="indent_error">
-            縮排值建議在2~10之間
-          </div>
-        </template>
-      </q-input>
-    </div>
-    <div m="b-10">
-      <q-input
-        :model-value="option.value.font_size"
-        type="number"
-        :error="font_size_error"
-        bottom-slots
-        hide-bottom-space
-        dense
-        debounce="500"
-        tabindex="100"
-        outlined
-        label="字型大小"
-        :dark="theme.dark"
-        @update:model-value="(v) => { option.value.font_size = math_between(Number(v), 14, 40) }"
-      >
-        <template #error>
-          <div v-if="font_size_error">
-            字型大小建議在14~40之間
-          </div>
-        </template>
-      </q-input>
+        popup-content-class="bg-var-eb-bg text-var-eb-fg"
+      />
     </div>
     <div m="b-10">
       <q-checkbox

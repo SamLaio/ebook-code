@@ -18,9 +18,9 @@ EPUB 2／3 桌面編輯器，提供程式碼編輯、即時預覽、資源管理
 
 ## 安裝
 
-目前版本為 **v1.0.0**，提供 Windows x64 單一免安裝 EXE，使用 Ultralight 顯示介面，**不需預先安裝 Microsoft Edge WebView2 Runtime、Java、Python 或 Visual C++ Runtime**。
+提供 Windows x64 單一免安裝 EXE，使用 Ultralight 顯示介面，**不需預先安裝 Microsoft Edge WebView2 Runtime、Java、Python 或 Visual C++ Runtime**。
 
-1. 從 [v1.0.0 下載頁面](https://github.com/SamLaio/ebook-code/releases/tag/v1.0.0) 下載 `EbookCode-v1.0.0.exe`，或下載同名 ZIP 後解壓縮。
+1. 從 [最新版本下載頁面](https://github.com/SamLaio/ebook-code/releases/latest) 下載 `EbookCode-v<版本>.exe`，或下載同名 ZIP 後解壓縮。
 2. 將程式放在本機有寫入權限的資料夾，直接執行 EXE。
 3. 首次啟動會自動解壓內附元件到 EXE 旁的 `EbookCodeData/Ultralight/`；後續啟動重用並驗證這些元件。
 
@@ -37,7 +37,7 @@ EPUB 2／3 桌面編輯器，提供程式碼編輯、即時預覽、資源管理
 也可以由命令列開檔，含空白的路徑請加引號：
 
 ```powershell
-.\EbookCode-v1.0.0.exe "D:\Books\我的書籍.epub"
+.\EbookCode-v1.0.1.exe "D:\Books\我的書籍.epub"
 ```
 
 編輯後按 Ctrl+S 儲存。切換書籍或關閉時，如有未儲存內容，可按 **Y** 儲存、**N** 不儲存、**取消／Esc** 返回編輯。儲存失敗時會保留目前內容。
@@ -56,7 +56,16 @@ EPUB 2／3 桌面編輯器，提供程式碼編輯、即時預覽、資源管理
 
 章節預覽上方會列出書內的影音入口，點選後使用獨立的原生播放器預覽，可播放、暫停及前後跳轉。
 
-目錄編輯可使用核取方塊或 Ctrl／Shift 複選，再執行上移、下移、進一層或退一層。主題選擇位於左側齒輪設定。
+目錄編輯可使用核取方塊或 Ctrl／Shift 複選，再執行上移、下移、進一層或退一層。主題、縮排與字型大小可由「檢視」選單或左側齒輪設定調整，兩處數值同步。
+
+### 書內智慧補全
+
+編輯 XHTML／CSS 時，自動提示適用的標籤、屬性、CSS 屬性與值；`href`、`src`、CSS `url()` 與 `@import` 可選書內資源並填入相對路徑。輸入 `#` 可選目前文件或指定章節的實際 ID；`class` 會列出目前文件及連結 CSS（含匯入樣式）的類別。未儲存的修改也會納入提示，全程在本機運作。
+
+- **Ctrl+Space** 手動提示，方向鍵選擇，**Tab／Enter** 套用，**Esc** 關閉。
+- 設定中可關閉自動提示，手動提示仍可使用；快捷鍵可改為 **Alt+/** 或 **Ctrl+Shift+Space**，避開輸入法衝突。
+- EPUB 3 的 `epub:type` 提供結構語意詞彙；提示依 EPUB 2／3 過濾，一般正文及中文組字期間不自動彈出。
+- 輸入 `<epub-image` 或 `<epub-link` 可插入圖片或連結片段；在段落之間輸入 `<epub-footnote` 可插入註腳與返回連結，避開目前文件已使用的 ID。按 Tab 依序填寫片段欄位。
 
 ### 拆分章節
 

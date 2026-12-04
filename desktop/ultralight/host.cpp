@@ -16,6 +16,12 @@ class EditorApp:public WindowListener,public ViewListener,public LoadListener,pu
   HWND Hwnd(){return static_cast<HWND>(window_->native_handle());}
   static LRESULT CALLBACK Subclass(HWND hwnd,UINT msg,WPARAM w,LPARAM l,UINT_PTR,DWORD_PTR ref){
     auto* self=reinterpret_cast<EditorApp*>(ref);
+    // AppCore 不轉送 Windows 系統按鍵；只補上本程式的 Alt+/，避免攔截 AltGr。
+    if(msg==WM_SYSKEYDOWN&&(w==VK_OEM_2||w==VK_DIVIDE)&&(GetKeyState(VK_MENU)&0x8000)&&!(GetKeyState(VK_CONTROL)&0x8000)){
+      if(self->ready_&&!(l&(1LL<<30)))self->panel_->view()->EvaluateScript("window.dispatchEvent(new Event('ebookcode-complete-alt'))");
+      return 0;
+    }
+    if(msg==WM_SYSCHAR&&w=='/'&&(GetKeyState(VK_MENU)&0x8000)&&!(GetKeyState(VK_CONTROL)&0x8000))return 0;
     if(msg==WM_CLOSE){self->RequestClose();return 0;}
     if(msg==WM_DROPFILES){
       auto drop=reinterpret_cast<HDROP>(w);std::string paths="[";UINT count=DragQueryFileW(drop,0xFFFFFFFF,nullptr,0);

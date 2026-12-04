@@ -4,11 +4,11 @@
 
 ## 技術與版本
 
-v1.0.0 使用 Ultralight／C++ 宿主、Vue 3、Quasar、Pinia、Monaco 與 Rust 書籍處理後端。正式發行只提供 Ultralight 版，不建置 WebView2 版本。
+v1.0.1 使用 Ultralight／C++ 宿主、Vue 3、Quasar、Pinia、Monaco 與 Rust 書籍處理後端。正式發行只提供 Ultralight 版，不建置 WebView2 版本。
 
 Windows 10 1903 以後／Windows 11 使用程式 manifest 的 UTF-8 字碼頁與長路徑宣告，不修改系統語言設定；依據見 [Microsoft 的 UTF-8 程序字碼頁說明](https://learn.microsoft.com/en-us/windows/apps/design/globalizing/use-utf8-code-page)。
 
-以 package.json 的合法 SemVer 1.0.0 為基準，同步 src-tauri/tauri.conf.json、Cargo.toml 與 Cargo.lock。CMake 從 package.json 產生 EXE 版本資源，橋接向前端提供同一版號；Rust 副本由原始 manifest 產生版本。
+以 package.json 的合法 SemVer 1.0.1 為基準，同步 src-tauri/tauri.conf.json、Cargo.toml 與 Cargo.lock。CMake 從 package.json 產生 EXE 版本資源，橋接向前端提供同一版號；Rust 副本由原始 manifest 產生版本。
 
 ## 建置
 
@@ -89,3 +89,11 @@ epub223 沿用並調整的轉換核心源自 [Kevin B. Hendricks／ePub3-itizer]
 - [Pillow](https://github.com/python-pillow/Pillow)：圖片處理。
 - [tinycss2](https://github.com/Kozea/tinycss2)：CSS 解析。
 - [webencodings](https://github.com/gsnedders/python-webencodings)：網頁文字編碼處理。
+
+## 書內智慧補全
+
+src/editor/completion.ts 提供書內路徑、ID、CSS 類別與 EPUB 詞彙索引；completion-provider.ts 負責 Monaco、Emmet、非同步取消與組字期間保護。開書及資源結構改變時讀取工作副本，編輯時只更新受影響文字快取，提示不會儲存或修改書籍。
+
+規格來源：[EPUB 3 結構語意詞彙](https://www.w3.org/TR/epub-ssv-11/)、[OPS 2.0.1](https://idpf.org/epub/20/spec/OPS_2.0.1_draft.htm)、[Monaco CompletionItemProvider](https://microsoft.github.io/monaco-editor/typedoc/interfaces/editor_editor_api.languages.CompletionItemProvider.html)。提示是編輯輔助，正式內容仍由 EPUBCheck 檢查。
+
+回歸測試為 tests/completion.spec.ts、tests/completion-provider.spec.ts；桌面另測資源與錨點插入、片段佔位、復原、取消、主題與設定持續性。

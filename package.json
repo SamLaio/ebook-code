@@ -1,6 +1,6 @@
 {
   "name": "eb-code",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "packageManager": "pnpm@9.15.9",
   "description": "EPUB editor",
   "productName": "Ebook Code",

@@ -13,6 +13,7 @@ import { pending_writes } from '@/editor/pending-writes'
 import { notif_negative } from '@/notif'
 import { usePreview } from '@/stores/preview'
 import { is_html, is_style } from '@/utils/is'
+import { bookCompletionIndex } from '@/editor/completion'
 
 const theme = useTheme()
 const epub = useEPUB()
@@ -31,6 +32,7 @@ monaco_controller.on_change_code(() => {
     const dir = epub.dir
     const id = epub.current.id
     const code = monaco_controller.get_code()
+    bookCompletionIndex.updateForBook(dir, id, code)
     const is_navigation = activity_node.opened_node?.type === 'navigation'
     mark_changed()
     pending_writes.schedule(`${dir}/${id}`, async() => {

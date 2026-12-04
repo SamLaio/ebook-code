@@ -3,6 +3,7 @@ import type { Event } from '@tauri-apps/api/event'
 import { reactive } from 'vue'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
+import { bookCompletionIndex } from '../editor/completion'
 import type { Language } from '@/editor/shiki'
 import type { EpubContent, SearchResult } from '@/components/types'
 
@@ -109,6 +110,7 @@ const invoke_write_text = function() {
 
     return function(dir: string, path: string, content: string) {
         mark_changed()
+        bookCompletionIndex.updateForBook(dir, path, content)
 
         return ir.invoke('write_text', { textContents: { dir, path, content } })
     }
@@ -213,7 +215,11 @@ const invoke_replace = function() {
             dot: false,
         }, replace_option)
 
-        return ir.invoke('replace', { replaceOption })
+        return ir.invoke('replace', { replaceOption }).then(result => {
+            bookCompletionIndex.invalidate()
+
+            return result
+        })
     }
 }()
 
@@ -233,7 +239,11 @@ const invoke_gen_contents = function() {
     const ir = new InvokeRequest('gen-contents', 'gen-contents-error')
     
     return function(dir: string, replacement: Record<string, [string, string][]>) {
-        return ir.invoke('gen_contents', { genContentsOption: { dir, ids: replacement } })
+        return ir.invoke('gen_contents', { genContentsOption: { dir, ids: replacement } }).then(result => {
+            bookCompletionIndex.invalidate()
+
+            return result
+        })
     }
 }()
 

@@ -10,6 +10,8 @@ const useOption = defineStore('option', {
             cursor_animation: true,
             smooth_scrolling: false,
             line_numbers: true,
+            auto_completion: true,
+            completion_shortcut: 'Ctrl+Space',
         },
     }),
     actions: {

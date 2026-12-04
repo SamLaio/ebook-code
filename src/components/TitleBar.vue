@@ -4,6 +4,7 @@ import { message, open, save } from '@tauri-apps/plugin-dialog'
 import { TauriEvent, listen } from '@tauri-apps/api/event'
 import { getVersion } from '@tauri-apps/api/app'
 import { str_random } from '@taiyuuki/utils'
+import EditorAppearance from '@/components/EditorAppearance.vue'
 import { changed, invoke_create_epub, invoke_get_text, invoke_save_epub, invoke_search, invoke_write_text } from '@/invoke'
 import { useEPUB } from '@/stores/epub'
 import { DISPLAY, TREE } from '@/static'
@@ -752,6 +753,8 @@ defineExpose({
               />
             </q-item-section>
           </q-item>
+          <q-separator />
+          <EditorAppearance class="view-appearance q-pa-sm" />
         </q-list>
       </q-menu>
     </q-btn>
@@ -832,6 +835,7 @@ defineExpose({
 </template>
 
 <style scoped>
+.view-appearance { width: 280px; max-width: calc(100vw - 24px); }
 .epub-drop-overlay { position: fixed; inset: 40px 8px 35px; z-index: 2500; pointer-events: none; border: 3px dashed var(--vscode-focusBorder, #80bfff); background: #202432df; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; }
 </style>
 

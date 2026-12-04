@@ -1,6 +1,6 @@
 # Ultralight 桌面宿主
 
-Ebook Code v1.0.0 的 Windows x64 桌面入口。使用 Ultralight 2.0.0-beta.3 Free 執行 Vue／Quasar／Monaco 介面，透過程序管線連接現有 Rust 書籍處理模組；完整 EXE 不依賴 WebView2。
+Ebook Code v1.0.1 的 Windows x64 桌面入口。使用 Ultralight 2.0.0-beta.3 Free 執行 Vue／Quasar／Monaco 介面，透過程序管線連接現有 Rust 書籍處理模組；完整 EXE 不依賴 WebView2。
 
 ## 結構
 
