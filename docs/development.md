@@ -47,6 +47,44 @@ EPUBCheck 啟動器依 [JNI Invocation API](https://docs.oracle.com/en/java/java
 
 測試書籍、素材、報告及桌面驗證副本集中於被 Git 忽略的 testFile/。使用者原書只以副本測試；完整管線測試包含《杀破狼》的轉換預覽、套用及備份，核對原書雜湊不變。GitHub 不執行自動建置／測試 Actions。
 
+## 乾淨系統與實際斷網驗收（v1.0.1）
+
+驗收日期：2026-12-05（Asia/Taipei）。使用與 GitHub 正式版相同的 `EbookCode-v1.0.1.exe`，大小為 98,011,817 bytes，低於 100,000,000 bytes；SHA-256 為 `9591521021849ef9add86977c5c3caf65f1b66b23255ed424429eb4076e834b5`。本次只補充驗收文件，程式、版號及發行附件維持不變。
+
+### 環境與隔離方式
+
+- 客體由[微軟官方 Windows 10 Enterprise LTSC 2021 Evaluation x64 ISO](https://software-download.microsoft.com/download/pr/19044.1288.211006-0501.21h2_release_svc_refresh_CLIENT_LTSC_EVAL_x64FRE_en-us.iso)安裝，系統版本為 10.0.19044。原先在 Docker／QEMU 建立，因 Docker／WSL2 沒有 KVM，後續沿用同一客體磁碟改用 VirtualBox 7.0.10。
+- VirtualBox 配置為 2 CPU、4096 MiB、VirtIO SCSI、VBoxSVGA，停用 3D 加速，使用 `paravirtprovider=minimal`；未安裝 Guest Additions。
+- 啟動編輯器前的盤點確認系統沒有 WebView2、Java 或 Python 的安裝項目、系統命令及預裝目錄。實際載入的 Ultralight、Rust 後端及 Visual C++ DLL 來自 EXE 旁的 `EbookCodeData/Ultralight/`；官方檢查使用內附 Java。
+- 客體從安裝起沒有網路卡，VirtualBox 八個 NIC 均為 `none`，沒有預設路由，外部 TCP 連線失敗；未啟用共用資料夾、剪貼簿或拖放。主機網路保持原設定，HTTPS 連線核對為 HTTP 200。
+- 透過 VirtualBox 原生鍵盤、滑鼠與畫面擷取操作正式 EXE；使用自行建立的 EPUB 2／3，不覆寫使用者原書。
+
+### 操作與輸出結果
+
+| 項目 | 實際結果 |
+| --- | --- |
+| 開檔與編輯 | EPUB 2／3 均可開啟章節、顯示語法上色並輸入文字；既有正體中文與 ID 保留。 |
+| 儲存後重新開啟 | 兩本均由開檔對話框重新讀取，新增文字保留。另以唯讀方式取出實際輸出 EPUB，核對 XML、資源內容及 ZIP 結構。 |
+| 官方 EPUBCheck 5.4.0 | 兩本均取得零錯誤、零警告；前景執行曾逾時，最小化後重試完成，限制詳見下節。 |
+| XHTML 與書內資源補全 | 標籤、連結 CSS 的類別、書內檔名與跨檔錨點均顯示候選並實際插入；補全後的連結儲存及重開後保留。 |
+| CSS 補全 | 逐字輸入 `col` 後可插入 `color:`，輸入 `re` 後可選取並插入 `red`；儲存後再次通過官方檢查。 |
+
+輸出比對確認：EPUB 3 只有測試章節變更；EPUB 2 只有測試章節與測試 CSS 變更，沒有新增或遺失資源。其餘 ZIP 項目的內容 SHA-256 與原測試書相同，兩者的 `mimetype` 均為 ZIP 第一項且使用 Stored、不壓縮。
+
+首次解壓及後續啟動的日誌分別記錄 `cache-prepared`、`cache-hit`，對應同一 payload 雜湊。本次涵蓋的操作可在不預裝 WebView2、Java 或 Python、客體實際斷網的條件下完成。
+
+### 虛擬機限制與判讀
+
+VirtualBox 日誌記錄 `VT-x is not available`，實際使用 NEM／Hyper-V 相容模式，並提示 `Snail execution mode is active`。Ultralight 日誌另確認使用 `Microsoft Basic Render Driver (software)`、0 MB 專用顯示記憶體；介面透過軟體圖形裝置繪製，不能因 View 顯示 `is_accelerated: 1` 就認定使用實體 GPU。
+
+EPUB 2／3 的前景檢查均曾超過程式固定的 120 秒限制，後端因此終止尚未結束的 Java 檢查程序；最小化後重試可完成。慢速虛擬化加上介面軟體繪圖、與 Java 爭用 CPU，是現有證據支持的解釋；未取得逐程序的前後耗時剖析，不能宣稱已證明唯一根因。也不能把最小化重試成功記成前景使用全程無異常。
+
+本次保留此環境限制，不因虛擬機結果調整正式程式或放寬逾時。驗收只涵蓋上述 Windows 10 客體、測試書與操作，不推論一般實機的速度、其他 Windows 版本或影音等其他功能均已通過。
+
+保存狀態恢復後的追加序列盤點曾逾時，未使用空白回傳作為證據。驗收後客體收到 ACPI 關機請求仍未回報關機完成，因此以 VirtualBox saved state 保留，確認停止寫入後才唯讀取出 EPUB；保存狀態不等於正常關機完成。
+
+原始畫面、盤點、日誌與內容比對保留於被 Git 忽略的 `testFile/qa/docker-windows-v1.0.1/`，不納入版本庫或發行包。
+
 ## 發版輸出
 
 完整單檔為 testFile/ultralight-integrated/EbookCode-Ultralight-Portable.exe。先完成實際桌面、後端及封裝驗證，再執行：
