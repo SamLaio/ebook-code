@@ -1,6 +1,6 @@
 [package]
 name = "eb-code"
-version = "1.0.1"
+version = "1.0.2"
 description = "Ebook Code is a epub editor"
 authors = ["you"]
 edition = "2021"

@@ -4,11 +4,11 @@
 
 ## 技術與版本
 
-v1.0.1 使用 Ultralight／C++ 宿主、Vue 3、Quasar、Pinia、Monaco 與 Rust 書籍處理後端。正式發行只提供 Ultralight 版，不建置 WebView2 版本。
+v1.0.2 使用 Ultralight／C++ 宿主、Vue 3、Quasar、Pinia、Monaco 與 Rust 書籍處理後端。正式發行只提供 Ultralight 版，不建置 WebView2 版本。
 
 Windows 10 1903 以後／Windows 11 使用程式 manifest 的 UTF-8 字碼頁與長路徑宣告，不修改系統語言設定；依據見 [Microsoft 的 UTF-8 程序字碼頁說明](https://learn.microsoft.com/en-us/windows/apps/design/globalizing/use-utf8-code-page)。
 
-以 package.json 的合法 SemVer 1.0.1 為基準，同步 src-tauri/tauri.conf.json、Cargo.toml 與 Cargo.lock。CMake 從 package.json 產生 EXE 版本資源，橋接向前端提供同一版號；Rust 副本由原始 manifest 產生版本。
+以 package.json 的合法 SemVer 1.0.2 為基準，同步 src-tauri/tauri.conf.json、Cargo.toml 與 Cargo.lock。CMake 從 package.json 產生 EXE 版本資源，橋接向前端提供同一版號；Rust 副本由原始 manifest 產生版本。
 
 ## 建置
 

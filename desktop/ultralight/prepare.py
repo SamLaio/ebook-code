@@ -33,15 +33,23 @@ assert all(f'id="titlebar-{name}"' in text for name in ['minimize','maximize','u
 text=text.replace('<style scoped>', '<style scoped>\n.titlebar { app-region: drag; }\n.titlebar > * { app-region: no-drag; }')
 titlebar.write_text(text,encoding='utf-8')
 preview=ui/'src/components/HtmlPreview.vue'
+shutil.copy2(experiment/'vertical-preview.ts',preview.parent)
+(ui/'public/vertical-preview.html').write_text("""<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'"><body></body>""",encoding='utf-8')
 text=preview.read_text(encoding='utf-8')
-text=text.replace('<script setup lang="ts">','<script setup lang="ts">\nimport { invoke_get_text } from "@/invoke"\nimport { notif_negative } from "@/notif"')
+text=text.replace('<script setup lang="ts">',"""<script setup lang="ts">
+import { renderVerticalPreview } from './vertical-preview'
+import { invoke_get_text } from '@/invoke'
+import { notif_negative } from '@/notif'""")
 text=text.replace('watch(() => preview.need_reload,', (experiment/'media-controls.ts').read_text(encoding='utf-8')+'\nwatch(() => preview.need_reload,')
-text=text.replace('preview.need_reload = false','preview.need_reload = false\n        loadNativeMedia()')
+text=text.replace('$iframe.value && preview.need_reload','preview.need_reload').replace('$iframe.value.src = url.value','loadNativeMedia()')
+text=text.replace(':src="url"',':src="previewFrame.src"\n    @load="loadVerticalPreview"')
 text=text.replace('  <iframe','''  <div v-if="nativeMedia.length" style="height: 36px; display: flex; align-items: center; overflow-x: auto; gap: 4px; padding: 0 4px;">
     <q-btn v-for="media in nativeMedia" :key="media.source" flat dense icon="play_arrow" :label="media.label" :title="media.title" @click="playNativeMedia(media.source)" />
   </div>
-  <iframe''')
-text=text.replace('style="height: calc(100% - 32px); width: 100%; background-color: #fff;"',':style="{ height: `calc(100% - ${nativeMedia.length ? 68 : 32}px)`, width: \'100%\', backgroundColor: \'#fff\' }"')
+  <iframe
+    v-if="previewFrame"
+    :key="previewFrame.revision"''')
+text=text.replace('style="height: calc(100% - 32px); width: 100%; background-color: #fff;"',':style="{ height: `calc(100% - ${nativeMedia.length ? 68 : 32}px)`, width: \'100%\', backgroundColor: \'#fff\', visibility: preparing ? \'hidden\' : \'visible\' }"')
 assert 'sandbox="allow-same-origin"' in text and 'allow-scripts' not in text
 preview.write_text(text,encoding='utf-8')
 

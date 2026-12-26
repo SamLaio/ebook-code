@@ -19,12 +19,16 @@ function set_number(field: 'font_size' | 'indent', value: number | string | null
     const number = Number(value)
     if (!Number.isFinite(number)) return
     option.value[field] = field === 'indent' ? math_between(number, 2, 10) : math_between(number, 14, 40)
-    option.save()
 }
 </script>
 
 <template>
   <div class="q-gutter-y-sm">
+    <q-checkbox
+      v-model="option.value.wordWrap"
+      :dark="theme.dark"
+      label="自動斷行"
+    />
     <q-select
       :model-value="theme.shiki"
       :options="theme_options"

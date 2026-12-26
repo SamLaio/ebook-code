@@ -5,14 +5,6 @@ import EditorAppearance from '@/components/EditorAppearance.vue'
 
 const theme = useTheme()
 const option = useOption()
-function reset() {
-    option.$reset()
-    option.save()
-}
-
-option.$subscribe(() => {
-    option.save()
-})
 </script>
 
 <template>
@@ -23,7 +15,7 @@ option.$subscribe(() => {
   >
     <q-btn
       label="還原預設設定"
-      @click="reset"
+      @click="option.$reset()"
     />
   </div>
   <q-scroll-area
@@ -69,13 +61,6 @@ option.$subscribe(() => {
         v-model="option.value.cursor_animation"
         :dark="theme.dark"
         label="游標移動動畫"
-      />
-    </div>
-    <div m="b-10">
-      <q-checkbox
-        v-model="option.value.wordWrap"
-        :dark="theme.dark"
-        label="自動換行"
       />
     </div>
     <div m="b-10">

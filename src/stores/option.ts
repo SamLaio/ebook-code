@@ -1,3 +1,4 @@
+import { defineStore } from 'pinia'
 import { set_indent, update_option } from '@/editor'
 
 const useOption = defineStore('option', {
@@ -25,7 +26,7 @@ const useOption = defineStore('option', {
                 lineNumbers: this.value.line_numbers ? 'on' : 'off',
             })
             set_indent(this.value.indent)
-        },  
+        },
     },
     persist: true,
 })

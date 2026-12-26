@@ -75,6 +75,7 @@ class MonacoController {
                 invisibleCharacters: false,
             },
         })
+        option.$subscribe(() => option.save())
         register_openner(editor)
         registerBookCompletion(monaco, editor, useEPUB(stores), option)
 
